@@ -1,0 +1,64 @@
+.studies-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 10px;
+    gap: 10px;
+    box-sizing: border-box;
+}
+
+.studies-title {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin: 0;
+    writing-mode: horizontal-tb;
+    transform: none;
+    text-align: center;
+}
+
+.studies-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.studies-item-text {
+    font-size: clamp(0.7rem, 2.5vw, 1rem);
+    line-height: 1.2;
+    word-break: break-word;
+}
+
+@media (min-width: 768px) {
+    .studies-container {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 0 40px;
+    }
+
+    .studies-title {
+        font-size: 2rem;
+        text-align: left;
+        flex-shrink: 0;
+    }
+
+    .studies-list {
+        width: auto;
+        /* Removed flex-grow to allow space-between to push it to the right */
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        /* Align items to the left so circles align */
+        max-width: 70%;
+        /* Prevent it from overlapping title */
+    }
+
+    .studies-item-text {
+        font-size: 1rem;
+    }
+}

@@ -1,9 +1,12 @@
 import './App.css'
 import Router from './components/Router/Router'
+import { LanguageProvider } from './context/LanguageContext'
 function App() {
 
   return (
-    <Router />
+    <LanguageProvider>
+      <Router />
+    </LanguageProvider>
   )
 }
 

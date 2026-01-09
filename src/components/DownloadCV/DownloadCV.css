@@ -18,10 +18,12 @@
 /* icono flotante arriba derecha */
 .icon-top-right {
   position: absolute;
-  top: 7%;
-  right: 7%;
-  width: 15%;      /* o px si lo prefieres */
+  top: 15px;
+  right: 15px;
+  width: 30px;
+  /* o px si lo prefieres */
   height: auto;
   color: currentColor;
   opacity: 0.6;
+  pointer-events: none;
 }

@@ -1,0 +1,25 @@
+.linkedin-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+}
+
+.linkedin-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.3s ease;
+}
+
+.linkedin-link:hover .linkedin-container {
+    transform: scale(1.05);
+}
+
+.linkedin-container h2 {
+    margin: 0;
+    font-size: 1.5rem;
+}

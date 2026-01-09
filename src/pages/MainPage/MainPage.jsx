@@ -1,10 +1,25 @@
 import "./MainPage.css";
+import { Link } from "react-router-dom";
 import ThemeSwitcher from "../../components/ThemeSwitcher/ThemeSwitcher";
 import DownloadCV from "../../components/DownloadCV/DownloadCV";
 import Technologies from "../../components/Technologies/Technologies";
 import Presentation from "../../components/Presentation/Presentation";
+import LanguageChanger from "../../components/LanguageChanger/LanguageChanger";
+import Linkedin from "../../components/Linkedin/Linkedin";
+import Git from "../../components/Git/Git";
+import Gmail from "../../components/Gmail/Gmail";
+import YouTube from "../../components/YouTube/YouTube";
+import Age from "../../components/Age/Age";
+import Experience from "../../components/Experience/Experience";
+import Projects from "../../components/Projects/Projects";
+import Languages from "../../components/Languages/Languages";
+import Weather from "../../components/Weather/Weather";
+import Studies from "../../components/Studies/Studies";
+import { useLanguage } from "../../context/LanguageContext";
+import Discord from "../../components/Discord/Discord";
 
 export default function MainPage() {
+  const { t } = useLanguage();
   return (
     <div className="main-page">
 
@@ -18,59 +33,79 @@ export default function MainPage() {
       </div>
 
       <div className="lg">
-        <h2>BLOQUE 3 Cambio de idioma 1 cuadro</h2>
+        <LanguageChanger />
       </div>
 
-      <div className="lg">
+      <Link to="/technologies" className="lg clickable" style={{ textDecoration: 'none', color: 'inherit' }}>
         <Technologies />
-      </div>
+      </Link>
 
-      <a className="lg clickable" href="/files/CV_IzanGualMartínez_ES.pdf" download>
+      <a className="lg clickable" href={t.cv.url} download>
         <DownloadCV />
       </a>
 
-      <div className="lg">
-        <h2>BLOQUE 6 Proyectos 2 cuadro</h2>
-      </div>
+      <Link to="/projects" className="lg clickable" style={{ textDecoration: 'none', color: 'inherit' }}>
+        <Projects />
+      </Link>
+
+      <a href="https://github.com/IzanGual" target="_blank" rel="noopener noreferrer" className="lg clickable" style={{ textDecoration: 'none', color: 'inherit' }}>
+        <Git />
+      </a>
 
       <div className="lg">
-        <h2>BLOQUE 7 GITTTTTT, 2 cuadro</h2>
+        <Experience />
       </div>
 
-      <div className="lg">
-        <h2>BLOQUE 8 Años de experiencia, 1 cuadro</h2>
-      </div>
+      <a
+        href="https://mail.google.com/mail/?view=cm&to=izangualmart@gmail.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="lg clickable"
+        style={{ textDecoration: 'none', color: 'inherit' }}
+      >
+        <Gmail />
+      </a>
 
       <div className="lg">
-        <h2>BLOQUE 9 Gmail 1 cuadro</h2>
+        <Age />
       </div>
 
-      <div className="lg">
-        <h2>BLOQUE 10 SPOTIFY 2 cuadro</h2>
-      </div>
+
 
       <div className="lg">
-        <h2>BLOQUE 11 Discord, 1 cuadro</h2>
+        <Discord />
       </div>
 
-      <div className="lg">
-        <h2>BLOQUE 12 Linkedin, 1 cuadro</h2>
-      </div>
+      <a
+        href="https://www.linkedin.com/in/izan-gual-martinez"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="lg clickable"
+        style={{ textDecoration: 'none', color: 'inherit' }}
+      >
+        <Linkedin />
+      </a>
+
+      <a href="https://youtube.com/@izangualmart?si=MzUXKVkOTbPWX7BP" target="_blank" rel="noopener noreferrer" className="lg clickable" style={{ textDecoration: 'none', color: 'inherit' }}>
+        <YouTube />
+      </a>
+
+
 
       <div className="lg">
-        <h2>BLOQUE 13 Youtube, 1 cuadro</h2>
+        <Weather />
       </div>
 
-      <div className="lg">
-        <h2>BLOQUE 14 Tiempo AEMET, 2 cuadro</h2>
-      </div>
+
 
       <div className="lg">
-        <h2>BLOQUE 15 Idiomas, 1 cuadro</h2>
+        <Languages />
       </div>
 
+
+
       <div className="lg">
-        <h2>BLOQUE 16 ESTUDIOS, 4 cuadro</h2>
+        <Studies />
       </div>
 
 

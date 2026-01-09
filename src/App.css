@@ -155,3 +155,45 @@ a {
 .clickable:hover {
   transform: scale(1.05);
 }
+
+/* Global icon style for top-right external link indicator */
+.icon-top-right {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  width: 30px;
+  height: auto;
+  color: currentColor;
+  opacity: 0.6;
+  pointer-events: none;
+  /* Ensure clicks pass through to the parent link */
+}
+
+@media (max-width: 700px) {
+  .icon-top-right {
+    width: 20px !important;
+    top: 6px !important;
+    right: 6px !important;
+  }
+}
+
+/* Responsive SVG Icons */
+.icon-svg {
+  width: 50%;
+  height: auto;
+}
+
+.icon-svg-git {
+  width: 35%;
+  height: auto;
+}
+
+@media (max-width: 700px) {
+  .icon-svg {
+    width: 75%;
+  }
+
+  .icon-svg-git {
+    width: 80%;
+  }
+}
