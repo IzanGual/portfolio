@@ -6,6 +6,7 @@ con: TypeScript, React, Hono, PostgreSQL, Docker, PWA
 enlace: https://unho.es/stock | Ver Stock en unho.es
 imagen: stock-que-falta.webp | Lista «¿Qué falta?» de una cocina, con el limón recién marcado y un botón para deshacer
 imagen: stock-contar.webp | Hoja para contar la leche entera, con botones grandes de más y menos
+pie: Pantalla real, con datos inventados.
 parte de: Unho
 tipo: negocio
 orden: 30

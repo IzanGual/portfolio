@@ -7,6 +7,7 @@ enlace: https://izangual.github.io/eco/ | Abrir Eco
 código: https://github.com/IzanGual/eco | Ver el código
 imagen: eco-inicio.webp | Inicio de Eco: saldo total, lo gastado esta semana y las carteras
 imagen: eco-analisis.webp | Análisis del mes en Eco: lo que entra, lo que sale y lo que queda
+pie: Pantalla real, con datos inventados.
 tipo: dinero
 gratis: sí
 orden: 70

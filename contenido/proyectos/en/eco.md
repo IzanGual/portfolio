@@ -3,6 +3,7 @@ link: https://izangual.github.io/eco/ | Open Eco
 code: https://github.com/IzanGual/eco | See the code
 image: eco-inicio.webp | Eco’s home screen: total balance, this week’s spending and the wallets
 image: eco-analisis.webp | Eco’s monthly analysis: money in, money out and what’s left
+caption: Real screen, made-up data.
 description: Eco is a free app for tracking spending, alone or as a couple. It installs from the browser, works offline and has no ads.
 
 ## What it is

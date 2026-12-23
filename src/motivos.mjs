@@ -101,19 +101,21 @@ const familias = [
   ([, a, b, d]) => `<path d="M6 6H28A22 22 0 1 1 6 28Z" fill="${a}"/><circle cx="28" cy="28" r="10" fill="${b}"/><circle cx="50" cy="50" r="6" fill="${d}"/>`,
 ];
 const colocaciones = [
-  (q) => [0, 90, 180, 270].map((g) => `<g transform="rotate(${g} 50 50)">${q}</g>`),
-  (q) => [`<g>${q}</g>`, `<g transform="matrix(-1 0 0 1 100 0)">${q}</g>`, `<g transform="matrix(1 0 0 -1 0 100)">${q}</g>`, `<g transform="matrix(-1 0 0 -1 100 100)">${q}</g>`],
-  (q) => [[0, 0], [50, 0], [0, 50], [50, 50]].map(([x, y]) => `<g transform="translate(${x} ${y})">${q}</g>`),
-  (q) => [[0, 0, 0], [50, 0, 90], [50, 50, 180], [0, 50, 270]].map(([x, y, g]) => `<g transform="translate(${x} ${y}) rotate(${g} 25 25)">${q}</g>`),
+  [0, 90, 180, 270].map((g) => `rotate(${g} 50 50)`),
+  ['', 'matrix(-1 0 0 1 100 0)', 'matrix(1 0 0 -1 0 100)', 'matrix(-1 0 0 -1 100 100)'],
+  [[0, 0], [50, 0], [0, 50], [50, 50]].map(([x, y]) => `translate(${x} ${y})`),
+  [[0, 0, 0], [50, 0, 90], [50, 50, 180], [0, 50, 270]].map(([x, y, g]) => `translate(${x} ${y}) rotate(${g} 25 25)`),
 ];
 
 function inventar(semilla) {
   const dado = azar(semilla);
   const uno = (l) => l[Math.floor(dado() * l.length)];
   const juego = uno(juegos);
-  // A hair of the same colour around each shape, so that no seam shows between quarters.
-  const cuarto = uno(familias)(juego).replaceAll(/ fill="(#[0-9a-f]+)"/g, ' fill="$1" stroke="$1" stroke-width=".4"');
-  return [juego[0], uno(colocaciones)(cuarto)];
+  const lugares = uno(colocaciones);
+  // Shape by shape rather than quarter by quarter, and each with a hair of its own colour around it:
+  // that way no seam shows where two quarters meet.
+  const formas = uno(familias)(juego).replaceAll(/ fill="(#[0-9a-f]+)"/g, ' fill="$1" stroke="$1" stroke-width=".5"').split(/(?=<)/);
+  return [juego[0], formas.flatMap((f) => lugares.map((l) => f.replace('/>', ` transform="${l}"/>`)))];
 }
 
 // Gives each project its tile, never the same one twice. `azulejo: 7` in its file asks for another.
