@@ -25,3 +25,7 @@ dist-ssr
 
 # Private drafts: never in this public repository
 borradores/
+
+# Brought from the marked repositories on every update
+contenido/traidos/
+contenido/.traidos/

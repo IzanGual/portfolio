@@ -1,7 +1,8 @@
 // Opens every page the way people will (small phone, phone, tablet, computer; light and dark) and
 // fails on anything that should not reach them. `npm run comprobar -- https://izangual.de` checks a published site.
 import { textos } from '../contenido/sitio.mjs';
-import { proyectos } from '../contenido/proyectos.mjs';
+import { proyectos } from '../src/fichas.mjs';
+import { urlProyecto } from '../src/plantilla.mjs';
 import { abrirNavegador, esperar } from './navegador.mjs';
 import { servir } from './servir.mjs';
 
@@ -9,7 +10,7 @@ const fuera = process.argv[2];
 const sitio = fuera ? { url: fuera.replace(/\/$/, ''), cerrar() {} } : await servir();
 const fallos = [];
 const falla = (donde, que) => fallos.push(`${donde}: ${que}`);
-const paginas = ['es', 'en'].flatMap((l) => [textos[l].inicio, ...proyectos.map((p) => `${textos[l].base}${p.slug}/`)]);
+const paginas = ['es', 'en'].flatMap((l) => [textos[l].inicio, ...proyectos.filter((p) => p[l]).map((p) => urlProyecto(p, l))]);
 
 // Runs inside the page.
 const examen = () => {
@@ -95,7 +96,8 @@ try {
     if (c.titulo.length > 70) falla(ruta, `title of ${c.titulo.length} characters`);
     if (!c.desc || c.desc.length < 70 || c.desc.length > 170) falla(ruta, `description of ${c.desc?.length} characters`);
     if (c.canonica !== dominio + ruta) falla(ruta, `canonical ${c.canonica}`);
-    if (c.alternas.length !== 3) falla(ruta, 'missing language alternates');
+    const enDos = proyectos.find((x) => ruta.endsWith(`/${x.slug}/`))?.en !== null;
+    if (c.alternas.length !== (enDos ? 3 : 2)) falla(ruta, 'missing language alternates');
     if (!c.datos.length) falla(ruta, 'no structured data');
     if (c.lang !== (ruta.startsWith('/en/') ? 'en' : 'es')) falla(ruta, `lang ${c.lang}`);
   }

@@ -9,8 +9,9 @@
     "build": "node scripts/construir.mjs",
     "dev": "node scripts/servir.mjs",
     "imagenes": "node scripts/imagenes.mjs",
-    "enlaces": "node scripts/enlaces.mjs",
-    "comprobar": "node scripts/comprobar.mjs"
+    "todo": "npm run build && npm run imagenes && npm run build",
+    "traer": "node scripts/traer.mjs",
+    "comprobar": "node --test \"src/*.test.mjs\" && node scripts/comprobar.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "5.3.1"

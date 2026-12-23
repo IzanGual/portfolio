@@ -1,0 +1,51 @@
+# Builds the site on every change and every night, checks it, and leaves it ready to serve in the
+# branch `web`, which is the only thing the hosting reads. Needs no keys or passwords.
+name: Web
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  web:
+    name: Montar y comprobar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      PUBLICA: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Leer los repos marcados y los enlaces
+        run: |
+          npm run traer -- --lista "$RUNNER_TEMP/lista.md"
+          cat "$RUNNER_TEMP/lista.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Montar la web
+        run: npm run todo
+      - name: Comprobar todas las páginas
+        run: npm run comprobar
+      - name: Dejarla en la rama web
+        if: env.PUBLICA == 'true'
+        run: bash scripts/publicar.sh
+      - name: Avisar de lo que falta
+        if: env.PUBLICA == 'true'
+        run: node scripts/avisar.mjs "$RUNNER_TEMP/lista.md"
