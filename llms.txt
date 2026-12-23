@@ -1,0 +1,24 @@
+# Izan Gual
+
+> Soy Izan Gual, desarrollador full-stack en Castellón. Hago apps para gente que no quiere aprender a usar apps: Unho, Ona, Stock, Eco y más, con su estado real.
+
+Soy Izan Gual, desarrollador full-stack en Castellón. Llevo cada proyecto entero: la idea, las pantallas, el servidor y lo que pasa el día que algo falla.
+
+Nombre completo: Izan Gual Martínez. LinkedIn: https://www.linkedin.com/in/izan-gual-martinez. GitHub: https://github.com/IzanGual.
+
+## Proyectos
+
+- [Unho](https://izangual.de/proyectos/unho/): Unho junta las apps de un negocio y las de casa detrás de una sola entrada, con permisos por persona y una asistente en todas. Estado: en marcha.
+- [Ona](https://izangual.de/proyectos/ona/): Ona es la asistente con inteligencia artificial de Unho: trabaja en tus apps con tus mismos permisos y pregunta antes de cambiar algo. Estado: en marcha.
+- [Stock](https://izangual.de/proyectos/stock/): Stock es la app de Unho para saber qué falta en un restaurante y pedirlo: el equipo marca, y el pedido sale agrupado por proveedor. Estado: en pruebas.
+- [Caterings](https://izangual.de/proyectos/caterings/): Caterings es la app de Unho para restaurantes que sirven fuera: apuntas el encargo en un minuto y sale qué preparar, qué llevar y quién va. Estado: en pruebas.
+- [Personal](https://izangual.de/proyectos/personal/): Personal es la app de Unho para el equipo de un negocio: planificar turnos, fichar, pedir días y llevar el registro de jornada. Estado: en pruebas.
+- [Onia](https://izangual.de/proyectos/onia/): Onia es una app para estudiar Derecho: apuntes, tests, calendario y una asistente que cita la ley desde el BOE, no de memoria. Estado: en marcha.
+- [Eco](https://izangual.de/proyectos/eco/): Eco es una app gratis para llevar los gastos, solo o en pareja. Se instala desde el navegador, funciona sin conexión y no tiene anuncios. Estado: en marcha.
+- [ClassBridge](https://izangual.de/proyectos/classbridge/): ClassBridge es una plataforma de aulas virtuales para academias y profesores: cursos, tareas, entregas y notas. Mi proyecto final de grado. Estado: terminado.
+- [Inicio](https://izangual.de/proyectos/inicio/): Inicio es una pantalla de inicio de Android para personas mayores: seis botones grandes, la hora bien visible y las personas a un toque. Estado: terminado.
+
+## Más
+
+- [Todo el contenido en un solo texto](https://izangual.de/llms-full.txt)
+- [English version](https://izangual.de/en/): I’m Izan Gual, a full-stack developer in Castellón, Spain. I make apps for people who don’t want to learn how to use apps: Unho, Ona, Stock, Eco and more.

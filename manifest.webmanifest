@@ -1,0 +1,55 @@
+{
+ "id": "/",
+ "name": "Izan Gual: proyectos",
+ "short_name": "Izan Gual",
+ "description": "Soy Izan Gual, desarrollador full-stack en Castellón. Hago apps para gente que no quiere aprender a usar apps: Unho, Ona, Stock, Eco y más, con su estado real.",
+ "lang": "es",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#f4f7fa",
+ "theme_color": "#f4f7fa",
+ "categories": [
+  "portfolio",
+  "productivity"
+ ],
+ "icons": [
+  {
+   "src": "/iconos/192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/iconos/512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/iconos/512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/iconos/marca.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "/iconos/movil-es.png",
+   "sizes": "780x1688",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Izan Gual · Desarrollador full-stack en Castellón"
+  },
+  {
+   "src": "/iconos/ancha-es.png",
+   "sizes": "1280x800",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "Izan Gual · Desarrollador full-stack en Castellón"
+  }
+ ]
+}

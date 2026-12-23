@@ -1,0 +1,358 @@
+# Izan Gual
+
+> Soy Izan Gual, desarrollador full-stack en Castellón. Hago apps para gente que no quiere aprender a usar apps: Unho, Ona, Stock, Eco y más, con su estado real.
+
+Soy Izan Gual, desarrollador full-stack en Castellón. Llevo cada proyecto entero: la idea, las pantallas, el servidor y lo que pasa el día que algo falla.
+
+Nombre completo: Izan Gual Martínez. LinkedIn: https://www.linkedin.com/in/izan-gual-martinez. GitHub: https://github.com/IzanGual.
+
+## Cómo trabajo
+
+- Una cosa principal por pantalla. Palabras llanas y un botón claro. Si hace falta un manual, lo que está mal es la pantalla.
+- Primero el móvil. Con una mano y el pulgar, también en un teléfono pequeño. Después viene el ordenador.
+- Nada está hecho sin probarlo entero. De la primera pantalla a la última, como lo haría quien lo va a usar. Lo que no está probado, lo digo.
+- Lo que tarda, se ve. Si algo va para largo, la app dice por dónde va, cuándo acaba y qué hacer si falla. Nunca una rueda muda.
+
+## Sobre mí
+
+Empecé arreglando ordenadores y acabé haciendo lo que corre dentro. Estudié sistemas y redes, después desarrollo web, y luego me metí en la inteligencia artificial y los datos.
+
+Ahora mi proyecto principal es Unho: un sitio con una sola entrada para todas las apps de un negocio y las de casa, y una asistente que ayuda en todas.
+
+Hablo español y valenciano (nativos) e inglés (B2, Cambridge).
+
+## De dónde vengo
+
+- 2026: Unho. Proyecto propio: la plataforma, sus apps y la asistente.
+- Inteligencia Artificial y Big Data. Curso de especialización.
+- 2025: IdealTech, Castellón. Desarrollador full-stack, de marzo a junio. React, Tailwind, Laravel y MySQL en una plataforma para startups e inversores y en un portal inmobiliario.
+- 2023 – 2025: Desarrollo de Aplicaciones Web. Grado superior, IES Vall d’Alba. Nota media de 9,2 y un 10 en el proyecto final, ClassBridge.
+- 2023: MediaMarkt, Castellón. Técnico informático, de febrero a septiembre. Diagnóstico y reparación de ordenadores y móviles.
+- 2021 – 2023: Sistemas Microinformáticos y Redes. Grado medio, IES Vall d’Alba. Nota media de 8,9.
+
+# Proyectos
+
+## Unho
+
+Todas tus apps, con una sola entrada. En marcha, 2026.
+
+Unho es un sitio al que entras una vez y desde el que abres todas tus apps: las del negocio y las tuyas. Todas se parecen, se manejan igual y saben quién eres.
+
+Es la base sobre la que construyo lo demás: Ona, Stock, Caterings, Personal y Onia viven dentro.
+
+### Qué problema resuelve
+
+Un negocio pequeño acaba con una app para los turnos, otra para los pedidos, una hoja de cálculo y un grupo de mensajes. Cada una con su contraseña y su manera de hacer las cosas, y nadie sabe quién puede ver qué.
+
+### Qué se puede hacer
+
+- Entrar con Google o con un código que llega al correo.
+- Decidir quién entra en cada app y qué puede hacer.
+- Pasar de una app a otra sin volver a identificarse.
+- Pedirle cosas a Ona, la asistente, desde cualquier app.
+
+### Qué hago yo
+
+Todo: decido qué hace, diseño las pantallas, y me encargo del código, los servidores y la puesta en marcha.
+
+### Con qué está hecho
+
+TypeScript, React, Hono, PostgreSQL, Docker, GitHub Actions, PWA.
+
+### Cómo está
+
+Está en producción y se entra por invitación. Varias de sus apps siguen en pruebas.
+
+### Enlaces
+
+- Ficha: https://izangual.de/proyectos/unho/
+- In English: https://izangual.de/en/projects/unho/
+- Visitar unho.es: https://unho.es
+
+## Ona
+
+La asistente que pregunta antes de tocar nada. En marcha, 2026. Forma parte de Unho.
+
+Ona es la asistente de Unho. Está dentro de cada app: le pides algo con tus palabras y lo hace por ti, en las pantallas que ya usas.
+
+Su nombre significa «ola» en valenciano, y en Unho es la «o» del logotipo.
+
+### Qué problema resuelve
+
+Una asistente que solo habla no ahorra trabajo, y una que lo toca todo sin avisar da miedo. Ona está en medio: puede hacer lo mismo que tú, nunca más, y antes de cambiar algo te enseña qué va a pasar.
+
+### Qué se puede hacer
+
+- Consultar cualquier dato que tú puedas ver, sin preguntar.
+- Crear o cambiar cosas, con un «¿Lo hago?» antes.
+- Pedir que escribas una palabra cuando lo que vas a hacer es grave.
+- Contar por dónde va cuando una tarea es larga.
+
+### Qué hago yo
+
+Todo: decido qué hace, diseño las pantallas, y me encargo del código, los servidores y la puesta en marcha.
+
+### Con qué está hecho
+
+TypeScript, React, PostgreSQL, Modelos de lenguaje, MCP, Whisper.
+
+### Cómo está
+
+Funciona dentro de Unho y de Onia. Sigo mejorando cómo se ve en el móvil y lo que sabe hacer en cada app.
+
+### Enlaces
+
+- Ficha: https://izangual.de/proyectos/ona/
+- In English: https://izangual.de/en/projects/ona/
+
+## Stock
+
+Tocas lo que falta y el pedido sale hecho. En pruebas, 2026. Forma parte de Unho.
+
+Stock es la app de lo que falta en un restaurante. Quien está en la cocina o en la barra abre su lista y toca lo que se ha acabado. Quien hace los pedidos lo ve agrupado por proveedor, listo para mandar.
+
+### Qué problema resuelve
+
+Lo que falta se apunta en un papel, en una hoja de cálculo o en un mensaje que alguien no lee. Después no se sabe quién lo dijo, cuánto hacía falta ni si ya está pedido.
+
+### Qué se puede hacer
+
+- Marcar lo que falta con un toque, y deshacerlo con otro.
+- Decir cuánto hace falta con dos botones grandes.
+- Proponer un producto que no está en la lista, para que alguien lo acepte.
+- Mandar el pedido a cada proveedor con el texto ya escrito.
+- Buscar aunque se escriba con faltas.
+- Contar lo que queda, sección por sección.
+
+### Qué hago yo
+
+Todo: decido qué hace, diseño las pantallas, y me encargo del código, los servidores y la puesta en marcha.
+
+### Con qué está hecho
+
+TypeScript, React, Hono, PostgreSQL, Docker, PWA.
+
+### Cómo está
+
+Está en pruebas, con datos inventados. Aún no la usa ningún negocio en su día a día.
+
+### Enlaces
+
+- Ficha: https://izangual.de/proyectos/stock/
+- In English: https://izangual.de/en/projects/stock/
+
+## Caterings
+
+Apuntas el encargo y sale todo lo demás. En pruebas, 2026. Forma parte de Unho.
+
+Caterings es la app para los restaurantes que también cocinan fuera. Se apunta el encargo nada más colgar el teléfono, y de ahí salen la hoja para el equipo, lo que hay que preparar, lo que hay que cargar y quién va en cada coche.
+
+### Qué problema resuelve
+
+Cada catering es distinto y casi todo se habla por teléfono. Los detalles se quedan en la cabeza de una persona, y el equipo pregunta siempre lo mismo: cuántos son, qué se lleva, quién conduce.
+
+### Qué se puede hacer
+
+- Apuntar un encargo en un minuto y completarlo después.
+- Ver qué falta por decidir en cada uno.
+- Marcar la carga según entra en la furgoneta.
+- Repartir quién va, en qué vehículo y quién conduce.
+- Dejar destacadas las peticiones especiales, para que no se pierdan.
+
+### Qué hago yo
+
+Todo: decido qué hace, diseño las pantallas, y me encargo del código, los servidores y la puesta en marcha.
+
+### Con qué está hecho
+
+TypeScript, React, Hono, PostgreSQL, Docker, PWA.
+
+### Cómo está
+
+Está en pruebas, con encargos inventados. Las cuentas de cantidades salen de reglas fijas y siempre se pueden cambiar a mano.
+
+### Enlaces
+
+- Ficha: https://izangual.de/proyectos/caterings/
+- In English: https://izangual.de/en/projects/caterings/
+
+## Personal
+
+Turnos, fichaje y vacaciones, en un sitio. En pruebas, 2026. Forma parte de Unho.
+
+Personal es la app del equipo de un negocio. Quien lo lleva planifica la semana y la publica. Cada persona ve su horario en el móvil, ficha, pide días y cambia turnos con sus compañeros.
+
+### Qué problema resuelve
+
+El horario se hace en una hoja, se manda en una foto y cambia tres veces. Las vacaciones se piden de palabra, y el registro de jornada, que es obligatorio, se rellena a final de mes.
+
+### Qué se puede hacer
+
+- Planificar la semana, copiarla y publicarla.
+- Fichar desde el móvil o en un aparato del local, con un PIN.
+- Pedir días, decir cuándo se puede trabajar y cambiar turnos.
+- Proponer una semana entera a partir de reglas, para retocarla después.
+- Sacar el registro de jornada y el resumen del mes.
+
+### Qué hago yo
+
+Todo: decido qué hace, diseño las pantallas, y me encargo del código, los servidores y la puesta en marcha.
+
+### Con qué está hecho
+
+TypeScript, React, Hono, PostgreSQL, Docker, PWA.
+
+### Cómo está
+
+Está en pruebas, con una empresa de ejemplo inventada.
+
+### Enlaces
+
+- Ficha: https://izangual.de/proyectos/personal/
+- In English: https://izangual.de/en/projects/personal/
+
+## Onia
+
+Estudiar Derecho hablando con tus apuntes. En marcha, 2026. Forma parte de Unho.
+
+Onia es una app para estudiar Derecho. Abrirla es abrir una conversación: le pides un esquema, un test o qué toca hoy, y trabaja con tus asignaturas y tu material.
+
+Cuando cita una ley, el texto viene del BOE, en la redacción que está en vigor. No lo escribe la inteligencia artificial.
+
+### Qué problema resuelve
+
+Estudiar una carrera es juntar apuntes, leyes que cambian, fechas de examen y un aula virtual, cada cosa en su sitio. Y una inteligencia artificial que se inventa un artículo es peor que no tenerla.
+
+### Qué se puede hacer
+
+- Pedir esquemas, tests y repasos de un tema concreto.
+- Ver artículos de la ley tomados del BOE.
+- Escribir encima de los apuntes, con el dedo o con lápiz.
+- Convertir en texto la grabación de una clase.
+- Tener exámenes y entregas en el calendario.
+
+### Qué hago yo
+
+Todo: decido qué hace, diseño las pantallas, y me encargo del código, los servidores y la puesta en marcha.
+
+### Con qué está hecho
+
+TypeScript, React, Hono, PostgreSQL, Modelos de lenguaje, Whisper, Datos abiertos del BOE, PWA.
+
+### Cómo está
+
+Está en producción, para uso privado. No está abierta al público.
+
+### Enlaces
+
+- Ficha: https://izangual.de/proyectos/onia/
+- In English: https://izangual.de/en/projects/onia/
+
+## Eco
+
+Tus gastos, sin límites ni letra pequeña. En marcha, 2026.
+
+Eco es una app para apuntar gastos e ingresos. Se instala en el móvil desde el navegador, sin pasar por ninguna tienda, y funciona sin conexión.
+
+### Qué problema resuelve
+
+Las apps de gastos te dejan apuntar unos pocos movimientos y después piden una suscripción. Eco no tiene límites, ni pagos, ni anuncios, y los datos se guardan en tu móvil. La copia en la nube es opcional.
+
+### Qué se puede hacer
+
+- Apuntar gastos, ingresos y pagos que se repiten.
+- Poner presupuestos y recibir un aviso antes de pasarse.
+- Llevar las cuentas en pareja, al momento.
+- Saber quién te debe qué, también cuando se paga a medias.
+- Traer los movimientos de otra app o del banco, y sacarlos cuando quieras.
+
+### Qué hago yo
+
+Todo: la idea, el diseño y el código, que es público.
+
+### Con qué está hecho
+
+TypeScript, React, Vite, Tailwind CSS, IndexedDB, Firebase, PWA.
+
+### Cómo está
+
+Está publicada y se puede usar gratis. El código está en GitHub.
+
+### Enlaces
+
+- Ficha: https://izangual.de/proyectos/eco/
+- In English: https://izangual.de/en/projects/eco/
+- Abrir Eco: https://izangual.github.io/eco/
+- Ver el código: https://github.com/IzanGual/eco
+
+## ClassBridge
+
+Un aula propia para cada profesor. Terminado, 2025.
+
+ClassBridge es una plataforma de aulas virtuales. Cada profesor o academia tiene su aula, con su color y su código QR, y dentro lleva sus cursos, sus alumnos y sus tareas.
+
+Fue mi proyecto final del grado superior de Desarrollo de Aplicaciones Web, y sacó un 10.
+
+### Qué problema resuelve
+
+Las plataformas de clase están pensadas para centros grandes. Un profesor particular o una academia pequeña acaba mandando ejercicios por mensaje y corrigiendo en papel.
+
+### Qué se puede hacer
+
+- Crear cursos con apartados y documentos.
+- Dar de alta alumnos y decidir qué cursos ve cada uno.
+- Poner tareas, recibir entregas y calificarlas.
+- Preguntar a un asistente de estudio con inteligencia artificial.
+
+### Qué hago yo
+
+Todo: el diseño, la web en React, el servidor en PHP y la base de datos.
+
+### Con qué está hecho
+
+JavaScript, React, PHP, MySQL, JWT.
+
+### Cómo está
+
+Lo terminé en 2025 y se quedó como proyecto de estudios. El servidor ya no está encendido, pero el código es público.
+
+### Enlaces
+
+- Ficha: https://izangual.de/proyectos/classbridge/
+- In English: https://izangual.de/en/projects/classbridge/
+- Código de la web: https://github.com/IzanGual/class-bridge-front
+- Código del servidor: https://github.com/IzanGual/class-bridge-back
+
+## Inicio
+
+Seis botones grandes y nada más. Terminado, 2026.
+
+Inicio cambia la pantalla de un móvil Android por otra con seis botones grandes, la hora y la fecha. Está pensada para una persona mayor que solo quiere llamar, mandar un mensaje y ver sus fotos.
+
+### Qué problema resuelve
+
+Un móvil normal está lleno de iconos pequeños, avisos y sitios donde perderse. Para quien solo quiere hablar con los suyos, casi todo sobra.
+
+### Qué se puede hacer
+
+- Dos pantallas con seis botones grandes cada una.
+- Llamar con un toque a las personas con las que más se habla, que salen solas.
+- Volver siempre al principio con el botón de inicio.
+- Dejarlo preparado desde unos ajustes escondidos, para quien ayuda.
+
+### Qué hago yo
+
+Todo: la idea, el diseño y el código, sin librerías, para que vaya ligero en un móvil modesto.
+
+### Con qué está hecho
+
+Android, Java.
+
+### Cómo está
+
+Está hecha para un móvil concreto. No está publicada en ninguna tienda.
+
+### Enlaces
+
+- Ficha: https://izangual.de/proyectos/inicio/
+- In English: https://izangual.de/en/projects/inicio/
