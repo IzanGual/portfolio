@@ -1,0 +1,5 @@
+# Same bytes on every computer, so a build always gives the same site.
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.ico binary
