@@ -17,6 +17,7 @@ Nombre completo: Izan Gual Martínez. LinkedIn: https://www.linkedin.com/in/izan
 - [Eco](https://izangual.de/proyectos/eco/): Eco es una app gratis para llevar los gastos, solo o en pareja. Se instala desde el navegador, funciona sin conexión y no tiene anuncios. Estado: en marcha.
 - [ClassBridge](https://izangual.de/proyectos/classbridge/): ClassBridge es una plataforma de aulas virtuales para academias y profesores: cursos, tareas, entregas y notas. Mi proyecto final de grado. Estado: terminado.
 - [Inicio](https://izangual.de/proyectos/inicio/): Inicio es una pantalla de inicio de Android para personas mayores: seis botones grandes, la hora bien visible y las personas a un toque. Estado: terminado.
+- [Repo de prueba](https://izangual.de/proyectos/repo-de-prueba/): Repo de prueba: The main porfolio of izangual. Comprueba que un repositorio marcado entra solo. Se quita enseguida. Estado: terminado.
 - [Ficha de prueba](https://izangual.de/proyectos/ficha-de-prueba/): Ficha de prueba: Un proyecto inventado para ver que todo sale solo. Ninguno: comprueba que un proyecto nuevo aparece sin tocar nada más. Se quita enseguida. Estado: en pruebas.
 
 ## Más

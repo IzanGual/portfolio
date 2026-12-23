@@ -323,4 +323,5 @@ html { scroll-behavior: smooth; }
 [data-pieza="eco"]{--pieza:#a9c8ff}[data-pieza="eco"]>.dibujo{view-transition-name:pieza-eco}
 [data-pieza="classbridge"]{--pieza:#fbfcfd}[data-pieza="classbridge"]>.dibujo{view-transition-name:pieza-classbridge}
 [data-pieza="inicio"]{--pieza:#a8e0c8}[data-pieza="inicio"]>.dibujo{view-transition-name:pieza-inicio}
+[data-pieza="repo-de-prueba"]{--pieza:#1f45b8}[data-pieza="repo-de-prueba"]>.dibujo{view-transition-name:pieza-repo-de-prueba}
 [data-pieza="ficha-de-prueba"]{--pieza:#ef6a2e}[data-pieza="ficha-de-prueba"]>.dibujo{view-transition-name:pieza-ficha-de-prueba}
