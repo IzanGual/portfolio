@@ -1,12 +1,17 @@
 // The pages. Plain functions that return HTML: nothing here runs in the browser.
 import { DOMINIO, persona, textos } from '../contenido/sitio.mjs';
-import { proyectos } from '../contenido/proyectos.mjs';
-import { pieza, dibujo, fondo, marca, colores } from './motivos.mjs';
+import { proyectos } from './fichas.mjs';
+import { pieza, dibujo, fondo, marca, colores, repartir } from './motivos.mjs';
+
+repartir(proyectos);
 
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-export const deIdioma = (s, lang) => (s.startsWith('es:') ? s.split('|').find((x) => x.startsWith(`${lang}:`)).slice(3) : s);
-export const porSlug = (slug) => proyectos.find((p) => p.slug === slug);
-export const urlProyecto = (p, lang) => `${textos[lang].base}${p.slug}/`;
+const porSlug = (slug) => proyectos.find((p) => p.slug === slug);
+// A project with no English text keeps its Spanish page, also from the English side.
+const suIdioma = (p, lang) => (p[lang] ? lang : 'es');
+const texto = (p, lang) => p[suIdioma(p, lang)];
+const conQue = (p, lang) => p[lang]?.con ?? p.es.con;
+export const urlProyecto = (p, lang) => `${textos[suIdioma(p, lang)].base}${p.slug}/`;
 const activos = (p) => p.enlaces.filter((e) => e.activo);
 
 // Runs before anything is painted: the chosen theme, and whether this is the first page of the visit
@@ -36,12 +41,28 @@ const reglas = [
 
 const estado = (p, lang) => `<span class="estado estado--${p.estado}">${textos[lang].estados[p.estado]}</span>`;
 
-const muro = (lista, lang, { titulo = 'h3', grande } = {}) => `<ul class="muro${grande ? ' muro--casa' : ''}" role="list">
-${lista.map((p) => `<li class="pieza${p.slug === grande ? ' pieza--grande' : ''}" data-pieza="${p.slug}">
+// A wall is always a whole rectangle. Where there is no project yet, the tiles are still to be fired.
+const COLUMNAS = { 1: 3, 2: 3, 3: 3, 4: 4, 5: 5, 6: 3, 9: 3 };
+const crudas = (n) => `<li class="crudas crudas--${n}" aria-hidden="true"><svg viewBox="0 0 ${n * 100} 170" preserveAspectRatio="xMidYMid slice"><defs><pattern id="crudo" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M0 50A50 50 0 0 1 50 0H0ZM50 100a50 50 0 0 1 50-50v50Z"/></pattern></defs><rect width="${n * 100}" height="170" fill="url(#crudo)"/></svg></li>`;
+
+function muro(lista, lang) {
+  const grande = lista === proyectos ? (proyectos.find((p) => p.destacado) ?? proyectos[0]) : null;
+  const orden = grande ? [grande, ...lista.filter((p) => p !== grande)] : lista;
+  const columnas = grande ? 4 : (COLUMNAS[lista.length] ?? 4);
+  // The large one takes four cells; if there are too few to go beside it, two rows are still two rows.
+  const celdas = grande ? Math.max(8, lista.length + 3) : lista.length;
+  const faltan = (grande ? Math.max(0, 8 - (lista.length + 3)) : 0) + ((columnas - (celdas % columnas)) % columnas);
+  const sola = (grande ? lista.length - 1 : lista.length) % 2 === 1;
+  return `<ul class="muro muro--${columnas}${grande ? ' muro--casa' : ''}" role="list">
+${orden.map((p, i) => {
+    const suyo = suIdioma(p, lang) === lang ? '' : ' lang="es"';
+    return `<li class="pieza${p === grande ? ' pieza--grande' : ''}${sola && i === orden.length - 1 ? ' pieza--sola' : ''}" data-pieza="${p.slug}">
 <span class="dibujo">${pieza(p.slug)}</span>
-<div class="placa"><${titulo}><a href="${urlProyecto(p, lang)}">${esc(p.nombre)}</a></${titulo}><p>${esc(p[lang].frase)}</p>${p.slug === grande ? `<p class="mas">${esc(p[lang].descripcion)}</p>` : ''}${estado(p, lang)}</div>
-</li>`).join('\n')}
-</ul>`;
+<div class="placa"><h3><a href="${urlProyecto(p, lang)}"${suyo && ' hreflang="es"'}>${esc(p.nombre)}</a></h3><p${suyo}>${esc(texto(p, lang).frase)}</p>${p === grande ? `<p class="mas"${suyo}>${esc(texto(p, lang).descripcion)}</p>` : ''}${estado(p, lang)}</div>
+</li>`;
+  }).join('\n')}
+${faltan ? crudas(faltan) : ''}</ul>`;
+}
 
 // ---------------------------------------------------------------- Structured data
 
@@ -82,9 +103,9 @@ function datosProyecto(p, lang, activo) {
   return [
     {
       '@type': p.web ? 'WebApplication' : 'SoftwareApplication', '@id': `${url}#app`, name: p.nombre, url: sitio?.url ?? url, mainEntityOfPage: url,
-      description: p[lang].descripcion, abstract: p[lang].que[0], applicationCategory: p.categoria, operatingSystem: p.web ? 'Web, Android, iOS, Windows, macOS' : 'Android',
-      inLanguage: 'es', author: persona_, creator: persona_, dateCreated: p.anio, featureList: p[lang].funciones, image: `${DOMINIO}/og/${lang}-${p.slug}.png`,
-      ...(p.capturas && { screenshot: p.capturas.map((c) => `${DOMINIO}${activo.captura(c.fichero, 780)}`) }),
+      description: p[lang].descripcion, abstract: p[lang].que[0] ?? p[lang].problema, ...(p.categoria && { applicationCategory: p.categoria }), operatingSystem: p.web ? 'Web, Android, iOS, Windows, macOS' : 'Android',
+      inLanguage: 'es', author: persona_, creator: persona_, ...(p.anio && { dateCreated: p.anio }), ...(p[lang].funciones.length && { featureList: p[lang].funciones }), image: `${DOMINIO}/og/${activo.tarjeta(`${lang}-${p.slug}`, lang)}.png`,
+      ...(p.capturas && { screenshot: p.capturas.map((c) => `${DOMINIO}${activo.captura(c.fichero, 'grande')}`) }),
       ...(p.parte && { isPartOf: { '@type': 'WebApplication', name: porSlug(p.parte).nombre, url: DOMINIO + urlProyecto(porSlug(p.parte), lang) } }),
       ...(p.gratis && { isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } }),
     },
@@ -118,8 +139,7 @@ function documento({ lang, titulo, descripcion, ruta, rutas, og, datos, cuerpo, 
 <meta name="description" content="${esc(descripcion)}">
 ${indexar ? `<link rel="canonical" href="${DOMINIO}${ruta}">
 <link rel="alternate" hreflang="es" href="${DOMINIO}${rutas.es}">
-<link rel="alternate" hreflang="en" href="${DOMINIO}${rutas.en}">
-<link rel="alternate" hreflang="x-default" href="${DOMINIO}${rutas.es}">
+${rutas.en ? `<link rel="alternate" hreflang="en" href="${DOMINIO}${rutas.en}">\n` : ''}<link rel="alternate" hreflang="x-default" href="${DOMINIO}${rutas.es}">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="${persona.nombreCompleto}">
 <meta property="og:type" content="${enCasa ? 'profile' : 'website'}">
@@ -129,7 +149,7 @@ ${indexar ? `<link rel="canonical" href="${DOMINIO}${ruta}">
 <meta property="og:url" content="${DOMINIO}${ruta}">
 <meta property="og:locale" content="${t.locale}">
 <meta property="og:locale:alternate" content="${textos[otro].locale}">
-<meta property="og:image" content="${DOMINIO}/og/${og}.png">
+<meta property="og:image" content="${DOMINIO}/og/${activo.tarjeta(og, lang)}.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(titulo)}">
@@ -152,7 +172,7 @@ ${datos ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'ht
 <a class="yo" href="${t.inicio}"${enCasa ? ' aria-current="page"' : ''}><svg viewBox="0 0 100 100" aria-hidden="true">${marca}</svg>${persona.nombre}</a>
 <nav class="menu" aria-label="${t.navNombre}"><ul role="list">${Object.entries(t.nav).map(([id, n]) => `<li><a href="${ancla(id)}">${n}</a></li>`).join('')}</ul></nav>
 <div class="mandos">
-<a class="mando" href="${rutas[otro]}" lang="${otro}" hreflang="${otro}" aria-label="${t.otroIdioma.corto}, ${t.otroIdioma.largo}">${t.otroIdioma.corto}</a>
+<a class="mando" href="${rutas[otro] ?? textos[otro].inicio}" lang="${otro}" hreflang="${otro}" aria-label="${t.otroIdioma.corto}, ${t.otroIdioma.largo}">${t.otroIdioma.corto}</a>
 <button class="mando" type="button" data-tema aria-label="${t.tema}">${svg('sol', 'icono sol')}${svg('luna', 'icono luna')}</button>
 </div>
 </header>
@@ -181,7 +201,7 @@ export function casa(lang, activo) {
 </div>
 <div class="proyectos">
 <h2 class="oculto">${t.proyectosTitulo}</h2>
-${muro(proyectos, lang, { grande: 'unho' })}
+${muro(proyectos, lang)}
 </div>
 </section>
 <section class="trabajo" id="trabajo" aria-labelledby="t-trabajo">
@@ -227,6 +247,12 @@ ${t.con.map(([a, l]) => `<h4>${a}</h4>\n<ul class="fichas" role="list">${l.map((
 const LARGO = 22;
 const cenefa = (slug) => `<div class="cenefa" data-pieza="${slug}" aria-hidden="true"><span class="dibujo">${pieza(slug)}</span><svg class="resto" viewBox="0 0 ${LARGO * 104} 100"><defs><g id="m"><rect width="100" height="100" fill="${fondo(slug)}"/>${dibujo(slug)}</g></defs>${Array.from({ length: LARGO }, (_, i) => `<use href="#m" transform="translate(${i * 104} 0) rotate(${((i + 1) % 4) * 90} 50 50)"/>`).join('')}</svg></div>`;
 
+// The longest title that search results show whole.
+function titular(nombre, frase) {
+  const largo = `${nombre}: ${frase.charAt(0).toLowerCase()}${frase.slice(1)}`;
+  return [`${largo} · ${persona.nombre}`, largo, `${nombre} · ${persona.nombre}`].find((t) => t.length <= 70) ?? nombre.slice(0, 70);
+}
+
 export function proyecto(p, lang, activo) {
   const t = textos[lang];
   const f = t.ficha;
@@ -236,7 +262,7 @@ export function proyecto(p, lang, activo) {
   const luego = proyectos[(i + 1) % proyectos.length];
   const piezas = proyectos.filter((q) => q.parte === p.slug);
   const enlaces = activos(p);
-  const fuera = (e, n) => `<a class="boton${n ? ' boton--linea' : ''}" href="${e.url}">${e[lang]}${svg('fuera')}</a>`;
+  const fuera = (e, n) => `<a class="boton${n ? ' boton--linea' : ''}" href="${esc(e.url)}">${esc(e[lang])}${svg('fuera')}</a>`;
   const cuerpo = `<article>
 ${cenefa(p.slug)}
 <div class="hoja">
@@ -244,32 +270,33 @@ ${cenefa(p.slug)}
 <p class="miga"><a href="${t.inicio}#proyectos">${svg('atras')}${f.proyectos}</a></p>
 <h1>${esc(p.nombre)}</h1>
 <p class="frase">${esc(x.frase)}</p>
-<p class="datos">${estado(p, lang)}<span>${p.anio}</span>${p.parte ? `<span>${f.forma} <a href="${urlProyecto(porSlug(p.parte), lang)}">${porSlug(p.parte).nombre}</a></span>` : ''}</p>
+<p class="datos">${estado(p, lang)}${p.anio ? `<span>${p.anio}</span>` : ''}${p.parte ? `<span>${f.forma} <a href="${urlProyecto(porSlug(p.parte), lang)}">${esc(porSlug(p.parte).nombre)}</a></span>` : ''}</p>
 ${enlaces.length ? `<p class="acciones">${enlaces.map(fuera).join('')}</p>` : ''}
 </header>
 <div class="texto">
-<section><h2>${f.que}</h2>${x.que.map((y) => `<p>${esc(y)}</p>`).join('')}</section>
+${x.que.length ? `<section><h2>${f.que}</h2>${x.que.map((y) => `<p>${esc(y)}</p>`).join('')}</section>` : ''}
 ${p.capturas ? `<figure class="capturas"><div>${p.capturas.map((c) => {
-    const [w, h] = activo.medida(c.fichero);
-    return `<img src="${activo.captura(c.fichero, 780)}" srcset="${activo.captura(c.fichero, 390)} 390w, ${activo.captura(c.fichero, 780)} 780w" sizes="(min-width: 62rem) 17rem, 44vw" width="${w}" height="${h}" alt="${esc(c[lang])}" decoding="async">`;
+    const m = activo.medida(c.fichero);
+    const ancha = m.chica > m.alto;
+    return `<img${ancha ? ' class="ancha"' : ''} src="${activo.captura(c.fichero, 'grande')}" srcset="${activo.captura(c.fichero, 'chica')} ${m.chica}w, ${activo.captura(c.fichero, 'grande')} ${m.grande}w" sizes="${ancha ? '(min-width: 62rem) 40rem, 92vw' : '(min-width: 62rem) 17rem, 44vw'}" width="${m.chica}" height="${m.alto}" alt="${esc(c[lang])}" decoding="async">`;
   }).join('')}</div><figcaption>${f.captura}</figcaption></figure>` : ''}
 <section><h2>${f.problema}</h2><p>${esc(x.problema)}</p></section>
-<section><h2>${f.funciones}</h2><ul class="lista">${x.funciones.map((y) => `<li>${esc(y)}</li>`).join('')}</ul></section>
+${x.funciones.length ? `<section><h2>${f.funciones}</h2><ul class="lista">${x.funciones.map((y) => `<li>${esc(y)}</li>`).join('')}</ul></section>` : ''}
 <section><h2>${f.yo}</h2><p>${esc(x.yo)}</p></section>
-<section><h2>${f.con}</h2><ul class="fichas" role="list">${p.con.map((y) => `<li>${esc(deIdioma(y, lang))}</li>`).join('')}</ul></section>
-<section><h2>${f.estado}</h2><p>${esc(x.situacion)}</p></section>
+<section><h2>${f.con}</h2><ul class="fichas" role="list">${conQue(p, lang).map((y) => `<li>${esc(y)}</li>`).join('')}</ul></section>
+${x.situacion ? `<section><h2>${f.estado}</h2><p>${esc(x.situacion)}</p></section>` : ''}
 </div>
 </div>
 </article>
-${piezas.length ? `<section class="piezas" aria-labelledby="t-piezas"><h2 id="t-piezas">${f.piezas}</h2>${muro(piezas, lang)}</section>` : ''}
+${piezas.length ? `<section class="piezas" aria-labelledby="t-piezas"><h2 id="t-piezas">${f.piezas} ${esc(p.nombre)}</h2>${muro(piezas, lang)}</section>` : ''}
 <nav class="vecinos" aria-label="${f.nav}">
-<a href="${urlProyecto(antes, lang)}" rel="prev"><span class="dibujo">${pieza(antes.slug)}</span><span><small>${f.anterior}</small><strong>${antes.nombre}</strong></span></a>
-<a href="${urlProyecto(luego, lang)}" rel="next"><span><small>${f.siguiente}</small><strong>${luego.nombre}</strong></span><span class="dibujo">${pieza(luego.slug)}</span></a>
+<a href="${urlProyecto(antes, lang)}" rel="prev"><span class="dibujo">${pieza(antes.slug)}</span><span><small>${f.anterior}</small><strong>${esc(antes.nombre)}</strong></span></a>
+<a href="${urlProyecto(luego, lang)}" rel="next"><span><small>${f.siguiente}</small><strong>${esc(luego.nombre)}</strong></span><span class="dibujo">${pieza(luego.slug)}</span></a>
 </nav>`;
-  const barra = `<nav class="barra barra--ficha" aria-label="${f.nav}"><ul role="list"><li><a href="${urlProyecto(antes, lang)}">${svg('atras')}<span>${antes.nombre}</span></a></li><li><a href="${t.inicio}#proyectos">${svg('proyectos')}<span>${t.navCorta.proyectos}</span></a></li><li><a href="${urlProyecto(luego, lang)}">${svg('delante')}<span>${luego.nombre}</span></a></li></ul></nav>`;
+  const barra = `<nav class="barra barra--ficha" aria-label="${f.nav}"><ul role="list"><li><a href="${urlProyecto(antes, lang)}">${svg('atras')}<span>${esc(antes.nombre)}</span></a></li><li><a href="${t.inicio}#proyectos">${svg('proyectos')}<span>${t.navCorta.proyectos}</span></a></li><li><a href="${urlProyecto(luego, lang)}">${svg('delante')}<span>${esc(luego.nombre)}</span></a></li></ul></nav>`;
   return documento({
-    lang, titulo: `${p.nombre}: ${x.frase.charAt(0).toLowerCase()}${x.frase.slice(1)} · ${persona.nombre}`, descripcion: x.descripcion, ruta: urlProyecto(p, lang),
-    rutas: { es: urlProyecto(p, 'es'), en: urlProyecto(p, 'en') }, og: `${lang}-${p.slug}`,
+    lang, titulo: titular(p.nombre, x.frase), descripcion: x.descripcion, ruta: urlProyecto(p, lang),
+    rutas: { es: urlProyecto(p, 'es'), en: p.en && urlProyecto(p, 'en') }, og: `${lang}-${p.slug}`,
     datos: datosProyecto(p, lang, activo), cuerpo, clase: 'proyecto', activo, barra,
   });
 }
@@ -278,9 +305,9 @@ ${piezas.length ? `<section class="piezas" aria-labelledby="t-piezas"><h2 id="t-
 export function suelta(cual, lang, activo) {
   const t = textos[lang];
   const x = t[cual];
-  const hueco = [['eco', 0], ['onia', 1], ['stock', 2], ['caterings', 3], null, ['ona', 0], ['personal', 0], ['inicio', 0], ['classbridge', 0]];
+  const hueco = Array.from({ length: 9 }, (_, i) => (i === 4 ? null : proyectos[(i + 3) % proyectos.length].slug));
   const cuerpo = `<section class="suelta">
-<div class="hueco" aria-hidden="true">${hueco.map((h) => (h ? `<span class="dibujo">${pieza(h[0])}</span>` : '<span class="falta"></span>')).join('')}</div>
+<div class="hueco" aria-hidden="true">${hueco.map((h) => (h ? `<span class="dibujo">${pieza(h)}</span>` : '<span class="falta"></span>')).join('')}</div>
 <div><h1>${x.titulo}</h1><p>${x.texto}</p><p class="acciones"><a class="boton" href="${t.inicio}">${x.boton}</a></p>${cual === 'noEncontrada' && lang === 'es' ? `<p lang="en">${textos.en.noEncontrada.titulo}. <a href="/en/">${textos.en.noEncontrada.boton}</a></p>` : ''}</div>
 </section>`;
   return documento({
@@ -297,10 +324,10 @@ export function llms(completo) {
     const x = p.es;
     if (!completo) return `- [${p.nombre}](${DOMINIO}${urlProyecto(p, 'es')}): ${x.descripcion} Estado: ${t.estados[p.estado].toLowerCase()}.`;
     return [
-      `## ${p.nombre}`, `${x.frase}. ${t.estados[p.estado]}, ${p.anio}.${p.parte ? ` Forma parte de ${porSlug(p.parte).nombre}.` : ''}`, ...x.que,
-      `### ${t.ficha.problema}`, x.problema, `### ${t.ficha.funciones}`, x.funciones.map((f) => `- ${f}`).join('\n'),
-      `### ${t.ficha.yo}`, x.yo, `### ${t.ficha.con}`, `${p.con.map((c) => deIdioma(c, 'es')).join(', ')}.`, `### ${t.ficha.estado}`, x.situacion,
-      `### Enlaces`, [`- Ficha: ${DOMINIO}${urlProyecto(p, 'es')}`, `- In English: ${DOMINIO}${urlProyecto(p, 'en')}`, ...activos(p).map((e) => `- ${e.es}: ${e.url}`)].join('\n'),
+      `## ${p.nombre}`, `${x.frase}. ${t.estados[p.estado]}${p.anio && `, ${p.anio}`}.${p.parte ? ` Forma parte de ${porSlug(p.parte).nombre}.` : ''}`, ...x.que,
+      `### ${t.ficha.problema}`, x.problema, ...(x.funciones.length ? [`### ${t.ficha.funciones}`, x.funciones.map((f) => `- ${f}`).join('\n')] : []),
+      `### ${t.ficha.yo}`, x.yo, `### ${t.ficha.con}`, `${p.es.con.join(', ')}.`, ...(x.situacion ? [`### ${t.ficha.estado}`, x.situacion] : []),
+      `### Enlaces`, [`- Ficha: ${DOMINIO}${urlProyecto(p, 'es')}`, ...(p.en ? [`- In English: ${DOMINIO}${urlProyecto(p, 'en')}`] : []), ...activos(p).map((e) => `- ${e.es}: ${e.url}`)].join('\n'),
     ].join('\n\n');
   };
   return `${[

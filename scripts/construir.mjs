@@ -1,10 +1,11 @@
 // Builds the whole site into `dist/`: plain files, ready for any web server.
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOMINIO, ACTUALIZADO, persona, textos } from '../contenido/sitio.mjs';
-import { proyectos } from '../contenido/proyectos.mjs';
+import { pendientes, proyectos } from '../src/fichas.mjs';
 import { fondo, marca } from '../src/motivos.mjs';
 import { casa, guionCabeza, llms, proyecto, suelta, urlProyecto } from '../src/plantilla.mjs';
 
@@ -34,6 +35,11 @@ poner('iconos/marca.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
 const imagenes = {};
 for (const f of readdirSync(de('publico/img'))) imagenes[f] = conHuella('img', f, readFileSync(de('publico/img', f)));
 const medidas = JSON.parse(readFileSync(de('publico/medidas.json'), 'utf8'));
+// A picture is shown once `npm run imagenes` has prepared it: smaller, and without the data a phone hides in a photo.
+for (const p of proyectos) {
+  p.capturas = p.capturas?.filter((c) => medidas[c.fichero] && imagenes[`${c.fichero}-grande.webp`]) ?? null;
+  if (!p.capturas?.length) p.capturas = null;
+}
 
 const fuente = conHuella('a', 'atkinson.woff2', readFileSync(de('node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2')));
 const porPieza = proyectos.map(({ slug }) => `[data-pieza="${slug}"]{--pieza:${fondo(slug)}}[data-pieza="${slug}"]>.dibujo{view-transition-name:pieza-${slug}}`).join('\n');
@@ -47,8 +53,9 @@ const adelantar = JSON.stringify({ prefetch: [{ where: { href_matches: '/*' }, e
 const activo = {
   estilos, guion, fuente,
   foto: imagenes['izan.webp'],
-  captura: (n, ancho) => imagenes[`${n}-${ancho}.webp`],
+  captura: (n, tamano) => imagenes[`${n}-${tamano}.webp`],
   medida: (n) => medidas[n],
+  tarjeta: (n, lang) => (existsSync(de(`publico/og/${n}.png`)) ? n : `${lang}-inicio-web`),
   adelantar,
   csp: [
     "default-src 'none'", `script-src 'self' ${permiso(guionCabeza)} ${permiso(adelantar)}`,
@@ -57,14 +64,19 @@ const activo = {
 };
 
 // ---------------------------------------------------------------- Pages
+const fecha = (...rutas) => {
+  try { return execFileSync('git', ['log', '-1', '--format=%cs', '--', ...rutas], { cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || ACTUALIZADO; } catch { return ACTUALIZADO; }
+};
+const deCasa = [fecha('contenido'), ...proyectos.map((p) => p.actualizado ?? '')].sort().at(-1);
 const paginas = [];
 for (const lang of ['es', 'en']) {
   const t = textos[lang];
   poner(`${t.inicio}index.html`, casa(lang, activo));
-  paginas.push({ es: '/', en: '/en/', lang, ruta: t.inicio });
-  for (const p of proyectos) {
+  paginas.push({ es: '/', en: '/en/', ruta: t.inicio, dia: deCasa });
+  for (const p of proyectos.filter((x) => x[lang])) {
     poner(`${urlProyecto(p, lang)}index.html`, proyecto(p, lang, activo));
-    paginas.push({ es: urlProyecto(p, 'es'), en: urlProyecto(p, 'en'), lang, ruta: urlProyecto(p, lang) });
+    const f = `${lang === 'en' ? 'en/' : ''}${p.slug}`;
+    paginas.push({ es: urlProyecto(p, 'es'), en: p.en && urlProyecto(p, 'en'), ruta: urlProyecto(p, lang), dia: p.actualizado ?? fecha(`contenido/proyectos/${f}.md`) });
   }
 }
 poner('404.html', suelta('noEncontrada', 'es', activo));
@@ -95,7 +107,7 @@ poner('en/manifest.webmanifest', manifiesto('en'));
 // ---------------------------------------------------------------- Search engines and assistants
 poner('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${paginas.map((p) => `<url><loc>${DOMINIO}${p.ruta}</loc><lastmod>${ACTUALIZADO}</lastmod><xhtml:link rel="alternate" hreflang="es" href="${DOMINIO}${p.es}"/><xhtml:link rel="alternate" hreflang="en" href="${DOMINIO}${p.en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${DOMINIO}${p.es}"/></url>`).join('\n')}
+${paginas.map((p) => `<url><loc>${DOMINIO}${p.ruta}</loc><lastmod>${p.dia}</lastmod><xhtml:link rel="alternate" hreflang="es" href="${DOMINIO}${p.es}"/>${p.en ? `<xhtml:link rel="alternate" hreflang="en" href="${DOMINIO}${p.en}"/>` : ''}<xhtml:link rel="alternate" hreflang="x-default" href="${DOMINIO}${p.es}"/></url>`).join('\n')}
 </urlset>
 `);
 poner('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${DOMINIO}/sitemap.xml\n`);
@@ -110,4 +122,5 @@ const version = huella(todo.map((f) => huella(readFileSync(f))).join());
 poner('sw.js', readFileSync(de('src/sw.js'), 'utf8').replace('__VERSION__', version).replace('__PRIMERO__', JSON.stringify(primero)));
 
 const peso = (ruta) => (readFileSync(join(DIST, ruta)).length / 1024).toFixed(1);
-console.log(`${paginas.length} pages, version ${version}. Home ${peso('index.html')} KB, styles ${peso(estilos)} KB, script ${peso(guion)} KB.`);
+for (const p of pendientes) console.log(`${p.falta.length ? 'NOT PUBLISHED' : 'note'} ${p.de}: ${[...(p.falta.length ? [`le falta ${p.falta.join(', ')}`] : []), ...p.avisos].join('; ')}`);
+console.log(`${proyectos.length} projects, ${paginas.length} pages, version ${version}. Home ${peso('index.html')} KB, styles ${peso(estilos)} KB, script ${peso(guion)} KB.`);

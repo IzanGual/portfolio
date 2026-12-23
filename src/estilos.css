@@ -136,6 +136,14 @@ main:focus { outline: none; }
   & .placa { padding: 0.9rem 1rem; & h3 { font-size: 1.7rem; } & p { font-size: 1.05rem; } & .mas { display: none; } }
 }
 
+.crudas {
+  display: none; overflow: clip; background: var(--cara); border-radius: var(--canto);
+  & svg { width: 100%; height: 100%; fill: var(--junta); opacity: 0.55; }
+}
+@media (max-width: 39.99rem) {
+  .pieza--sola { grid-column: 1 / -1; grid-template: auto / repeat(2, minmax(0, 1fr)); & .dibujo { align-self: start; } }
+}
+
 .estado {
   display: inline-flex; align-items: center; gap: 0.45em; font-size: 0.88rem; font-weight: 600; line-height: 1.3;
   color: var(--color); --color: var(--marcha);
@@ -241,12 +249,12 @@ main .acciones { margin-top: 1.5rem; }
   & li::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 0.8em; height: 0.8em; background: var(--acento); border-radius: 0 100% 0 0; }
 }
 .capturas {
-  & > div { display: flex; gap: 0.75rem; }
-  & img { flex: 0 1 17rem; min-width: 0; width: calc(50% - 0.375rem); border-radius: 0.9rem; box-shadow: 0 0 0 1px var(--junta); }
+  & > div { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  & img { width: min(17rem, 50% - 0.375rem); border-radius: 0.9rem; box-shadow: 0 0 0 1px var(--junta); }
+  & .ancha { width: 100%; border-radius: 6px; }
   & figcaption { margin-top: 0.6rem; color: var(--suave); font-size: 0.94rem; }
 }
 .piezas { padding-top: 3.5rem; & .muro { margin-top: 1.25rem; } }
-.piezas .pieza:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template: auto / repeat(2, minmax(0, 1fr)); & .dibujo { align-self: start; } }
 
 .vecinos {
   display: flex; justify-content: space-between; gap: 1rem; padding-block: 3.5rem 1rem;
@@ -281,8 +289,12 @@ main .acciones { margin-top: 1.5rem; }
   .contacto { --lado: 2rem; }
   .muro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pieza--grande { grid-area: span 2 / span 2; grid-template: auto 1fr / auto; & .placa { padding: 1.1rem 1.25rem 1.2rem; } }
-  .piezas .muro { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .piezas .pieza:last-child:nth-child(odd) { grid-column: auto; grid-template: auto 1fr / auto; }
+  .muro--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .muro--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .crudas { display: block; }
+  .crudas--2 { grid-column: span 2; }
+  .crudas--3 { grid-column: span 3; }
+  .crudas--4 { grid-column: span 4; }
   .reglas { grid-template-columns: 1fr 1fr; gap: 2.25rem 2.5rem; }
   .camino li { grid-template-columns: 7rem 1fr; & .cuando:empty { display: block; } }
   .quien img { width: 10rem; margin-left: 1.5rem; }
@@ -320,7 +332,7 @@ main .acciones { margin-top: 1.5rem; }
   html { scroll-behavior: smooth; }
   .dibujo > svg { transition: rotate 0.45s cubic-bezier(0.3, 1.3, 0.5, 1); }
   .primera .muro--casa .dibujo > svg { animation: colocar 0.6s cubic-bezier(0.3, 1.2, 0.5, 1) backwards; animation-delay: calc(0.06s * var(--orden, 0)); }
-  .muro--casa .pieza { &:nth-child(2) { --orden: 1; } &:nth-child(3) { --orden: 2; } &:nth-child(4) { --orden: 3; } &:nth-child(5) { --orden: 4; } &:nth-child(6) { --orden: 5; } &:nth-child(7) { --orden: 6; } &:nth-child(8) { --orden: 7; } &:nth-child(9) { --orden: 8; } }
+  .muro--casa .pieza { &:nth-child(2) { --orden: 1; } &:nth-child(3) { --orden: 2; } &:nth-child(4) { --orden: 3; } &:nth-child(5) { --orden: 4; } &:nth-child(6) { --orden: 5; } &:nth-child(7) { --orden: 6; } &:nth-child(8) { --orden: 7; } &:nth-child(9) { --orden: 8; } &:nth-child(10) { --orden: 9; } &:nth-child(11) { --orden: 10; } &:nth-child(12) { --orden: 11; } &:nth-child(n + 13) { --orden: 12; } }
   @media (hover: hover) {
     .pieza:hover .dibujo > svg, .vecinos a:hover .dibujo > svg { rotate: 90deg; }
   }

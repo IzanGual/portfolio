@@ -1,22 +1,27 @@
 {
- "onia-inicio": [
-  390,
-  800
- ],
- "eco-inicio": [
-  390,
-  800
- ],
- "eco-analisis": [
-  390,
-  800
- ],
- "stock-que-falta": [
-  390,
-  844
- ],
- "stock-contar": [
-  390,
-  844
- ]
+ "eco-analisis": {
+  "chica": 390,
+  "alto": 800,
+  "grande": 780
+ },
+ "eco-inicio": {
+  "chica": 390,
+  "alto": 800,
+  "grande": 780
+ },
+ "onia-inicio": {
+  "chica": 390,
+  "alto": 800,
+  "grande": 780
+ },
+ "stock-contar": {
+  "chica": 390,
+  "alto": 845,
+  "grande": 780
+ },
+ "stock-que-falta": {
+  "chica": 390,
+  "alto": 845,
+  "grande": 780
+ }
 }
