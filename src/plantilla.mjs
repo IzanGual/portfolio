@@ -279,7 +279,7 @@ ${p.capturas ? `<figure class="capturas"><div>${p.capturas.map((c) => {
     const m = activo.medida(c.fichero);
     const ancha = m.chica > m.alto;
     return `<img${ancha ? ' class="ancha"' : ''} src="${activo.captura(c.fichero, 'grande')}" srcset="${activo.captura(c.fichero, 'chica')} ${m.chica}w, ${activo.captura(c.fichero, 'grande')} ${m.grande}w" sizes="${ancha ? '(min-width: 62rem) 40rem, 92vw' : '(min-width: 62rem) 17rem, 44vw'}" width="${m.chica}" height="${m.alto}" alt="${esc(c[lang])}" decoding="async">`;
-  }).join('')}</div><figcaption>${f.captura}</figcaption></figure>` : ''}
+  }).join('')}</div>${x.pie ? `<figcaption>${esc(x.pie)}</figcaption>` : ''}</figure>` : ''}
 <section><h2>${f.problema}</h2><p>${esc(x.problema)}</p></section>
 ${x.funciones.length ? `<section><h2>${f.funciones}</h2><ul class="lista">${x.funciones.map((y) => `<li>${esc(y)}</li>`).join('')}</ul></section>` : ''}
 <section><h2>${f.yo}</h2><p>${esc(x.yo)}</p></section>

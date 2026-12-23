@@ -4,6 +4,7 @@ estado: en marcha
 año: 2026
 con: TypeScript, React, Hono, PostgreSQL, Modelos de lenguaje, Whisper, Datos abiertos del BOE, PWA
 imagen: onia-inicio.webp | Inicio de Onia: saludo de Ona, cuenta atrás de un examen y un campo para pedirle algo
+pie: Pantalla real, con datos inventados.
 parte de: Unho
 tipo: estudios
 orden: 60

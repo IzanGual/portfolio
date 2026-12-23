@@ -1,6 +1,7 @@
 phrase: Study law by talking to your notes
 with: TypeScript, React, Hono, PostgreSQL, Language models, Whisper, Spain’s official gazette open data, PWA
 image: onia-inicio.webp | Onia’s home screen: Ona’s greeting, a countdown to an exam and a box to ask for something
+caption: Real screen, made-up data.
 description: Onia is an app for studying Spanish law: notes, quizzes, a calendar and an assistant that quotes the law from the official gazette, not from memory.
 
 ## What it is

@@ -2,6 +2,7 @@ phrase: Tap what’s missing and the order writes itself
 link: https://unho.es/stock | See Stock on unho.es
 image: stock-que-falta.webp | The “What’s missing?” list of a kitchen, with lemons just marked and an undo button
 image: stock-contar.webp | Sheet for counting whole milk, with large plus and minus buttons
+caption: Real screen, made-up data.
 description: Stock is Unho’s app for knowing what a restaurant has run out of and ordering it: the team marks it, and the order comes out grouped by supplier.
 
 ## What it is

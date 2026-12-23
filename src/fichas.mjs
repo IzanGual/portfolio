@@ -63,7 +63,7 @@ function idioma(f, nombre) {
   const uno = (k) => f.datos[k]?.[0];
   const frase = uno('frase') ?? uno('phrase');
   return {
-    frase, que: f.que, problema: f.problema, yo: f.yo, funciones: f.funciones, situacion: f.situacion,
+    frase, pie: uno('pie') ?? uno('caption'), que: f.que, problema: f.problema, yo: f.yo, funciones: f.funciones, situacion: f.situacion,
     con: lista(f.datos.con ?? f.datos.with),
     descripcion: recortar(uno('descripcion') ?? uno('description') ?? `${nombre}: ${frase}. ${f.que[0] ?? f.problema}`, 160),
   };
@@ -129,7 +129,8 @@ export function cargar(raiz = CONTENIDO) {
     ...textos(casa).map((f) => ({ de: `contenido/proyectos/${f}`, ...ficha(aSlug(f.slice(0, -3)), readFileSync(join(casa, f), 'utf8'), leerSi(join(casa, 'en', f)), { imagenes }) })),
     ...textos(fuera).filter((f) => !f.endsWith('.en.md')).map((f) => {
       const slug = f.slice(0, -3);
-      return { de: `contenido/traidos/${f}`, traida: true, ...ficha(slug, readFileSync(join(fuera, f), 'utf8'), leerSi(join(fuera, `${slug}.en.md`)), { imagenes, prefijo: `${slug}-` }) };
+      const texto = readFileSync(join(fuera, f), 'utf8');
+      return { de: texto.match(/^<!-- From (\S+?):? /)?.[1] ?? f, traida: true, ...ficha(slug, texto, leerSi(join(fuera, `${slug}.en.md`)), { imagenes, prefijo: `${slug}-` }) };
     }),
   ];
   const vistos = new Set();

@@ -29,6 +29,7 @@ Entra en la siguiente actualización, cada noche. Para no esperar: [Web](https:/
 | `enlace` | La dirección, y si quieres el texto del botón: `https://… \| Abrir Eco`. Se pueden poner varias. Solo se enseña si responde |
 | `código` | La dirección del código |
 | `imagen` | `captura.png \| Qué se ve`. La imagen se sube a [`contenido/imagenes`](contenido/imagenes), o al propio repositorio del proyecto |
+| `pie` | Una frase debajo de las imágenes, por ejemplo «Pantalla real, con datos inventados.» |
 | `año`, `orden`, `parte de`, `gratis`, `destacado` | El orden es un número: el más bajo va primero. El destacado es la pieza grande |
 | `tipo` | `negocio`, `estudios`, `dinero`, `utilidad`, `juego`, `salud`, `diseño` o `programación` |
 | `para` | `Android` si no es una web |
