@@ -131,23 +131,25 @@ try {
   await todosLosTamanos;
 
   // 4. Without a connection: what was seen still opens, and the rest says so.
-  if (await t.valor('isSecureContext')) {
+  // Only here, where the server can be turned off: the worker keeps its own connection to a published site.
+  if (fuera) {
+    if (!(await t.valor('isSecureContext'))) falla('https', 'the certificate is not valid');
+  } else {
     await t.ir(`${sitio.url}/`, 0);
     for (let i = 0; i < 80 && !(await t.valor('!!navigator.serviceWorker.controller')); i++) await esperar(100);
     if (!(await t.valor('!!navigator.serviceWorker.controller'))) falla('offline', 'the worker never starts');
     await t.ir(`${sitio.url}/proyectos/unho/`, 300);
     const sinRed = (offline) => t.mandar('Network.emulateNetworkConditions', { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
     await sinRed(true);
-    // The worker has its own connection, so the server goes away too.
-    if (!fuera) sitio.cerrar();
+    sitio.cerrar();
     for (const [ruta, texto] of [['/', textos.es.h1], ['/proyectos/unho/', 'Unho'], ['/proyectos/stock/', textos.es.sinRed.titulo], ['/en/projects/stock/', textos.en.sinRed.titulo]]) {
       await t.ir(sitio.url + ruta, 200);
       const h1 = await t.valor('document.querySelector("h1")?.textContent ?? ""');
       if (h1 !== texto) falla('offline', `${ruta} shows «${h1}»`);
     }
-  } else falla('offline', 'not checked: the site is not served over a valid HTTPS');
+  }
   await t.cerrar();
 } finally { await chrome.cerrar(); sitio.cerrar(); }
 
-console.log(fallos.length ? `${fallos.length} problems:\n- ${[...new Set(fallos)].join('\n- ')}` : `All good: ${paginas.length} pages at 5 sizes, links, search data, theme and offline.`);
+console.log(fallos.length ? `${fallos.length} problems:\n- ${[...new Set(fallos)].join('\n- ')}` : `All good: ${paginas.length} pages at 5 sizes, links, search data, theme${fuera ? '' : ' and offline'}.`);
 process.exitCode = fallos.length ? 1 : 0;
