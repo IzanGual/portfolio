@@ -140,6 +140,7 @@ Está en pruebas, con datos inventados. Aún no la usa ningún negocio en su dí
 
 - Ficha: https://izangual.de/proyectos/stock/
 - In English: https://izangual.de/en/projects/stock/
+- Ver Stock en unho.es: https://unho.es/stock
 
 ## Caterings
 
@@ -175,6 +176,7 @@ Está en pruebas, con encargos inventados. Las cuentas de cantidades salen de re
 
 - Ficha: https://izangual.de/proyectos/caterings/
 - In English: https://izangual.de/en/projects/caterings/
+- Ver Caterings en unho.es: https://unho.es/caterings
 
 ## Personal
 
@@ -210,6 +212,7 @@ Está en pruebas, con una empresa de ejemplo inventada.
 
 - Ficha: https://izangual.de/proyectos/personal/
 - In English: https://izangual.de/en/projects/personal/
+- Ver Personal en unho.es: https://unho.es/personal
 
 ## Onia
 
