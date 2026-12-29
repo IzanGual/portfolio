@@ -64,7 +64,107 @@ const cabeza = () => ({
   enlaces: [...document.querySelectorAll('a[href]')].map((a) => a.href), ids: [...document.querySelectorAll('[id]')].map((e) => e.id),
 });
 
+// Ona's window, and what is inside it.
+const abrirOna = async (p, donde) => {
+  await p.valor(`((b) => { b.focus(); b.click(); })(document.querySelector('${donde}'))`);
+  await p.hasta('document.querySelector(".ona")?.open && document.querySelectorAll(".turno").length');
+};
+const preguntarle = async (p, texto) => {
+  const habia = await p.valor('document.querySelectorAll(".turno--ona:not(.turno--espera)").length');
+  await p.valor('document.querySelector(".escribir textarea").focus()');
+  await p.mandar('Input.insertText', { text: texto });
+  await p.tecla('Enter', 13);
+  await p.hasta(`document.querySelectorAll(".turno--ona:not(.turno--espera)").length > ${habia} && !document.querySelector(".turno--espera")`);
+};
+const ultimo = (p, que = 'e.innerText') => p.valor(`((e)=>${que})([...document.querySelectorAll('.turno--ona')].at(-1))`);
+
+async function mirarOna() {
+  // The CVs: there, PDFs, and one page long.
+  for (const l of ['es', 'en']) {
+    const r = await fetch(sitio.url + textos[l].cv.fichero);
+    const pdf = Buffer.from(await r.arrayBuffer()).toString('latin1');
+    if (r.status !== 200 || !r.headers.get('content-type')?.includes('pdf') || !pdf.startsWith('%PDF')) falla('cv', `${l} is not there`);
+    else if (pdf.match(/\/Type \/Page\b/g).length !== 1) falla('cv', `${l} takes more than one page`);
+  }
+  // A published site answers for itself, and asking there would spend a visitor's questions.
+  if (fuera) {
+    const r = await fetch(`${sitio.url}/ona.php`);
+    if (!r.headers.get('content-type')?.includes('json')) return falla('ona', 'the server does not run her file');
+    const { quedan, motivo } = await r.json();
+    return `, Ona ${quedan > 0 ? `with AI (${quedan} questions left)` : motivo === 'agotado' ? 'with AI (none left today)' : 'without AI, only searching'}`;
+  }
+
+  await Promise.all([[320, 568, 'light', 'es'], [375, 812, 'dark', 'en'], [1280, 800, 'light', 'es']].map(async ([ancho, alto, tema, l]) => {
+    const donde = `ona @${ancho} ${tema}`;
+    const p = await chrome.pagina({ ancho, alto, tema, escala: 1 });
+    await p.ir(sitio.url + textos[l].inicio, 60);
+    // No AI: the examples and the search still take people there.
+    await abrirOna(p, '.mando--ona');
+    if (!(await p.valor('document.querySelector(".turno").innerText')).startsWith(textos[l].ona.holaSinIa.slice(0, 20))) falla(donde, 'does not say that she cannot talk now');
+    for (const m of await p.valor(`(${examen})()`)) falla(donde, m);
+    await preguntarle(p, l === 'es' ? 'pasame su curiculum' : 'his resume please');
+    if (!(await ultimo(p, 'e.querySelector("a[download]")?.pathname'))?.endsWith('.pdf')) falla(donde, 'does not find the CV');
+    await preguntarle(p, l === 'es' ? 'receta de paella' : 'paella recipe');
+    if (!(await ultimo(p)).startsWith(textos[l].ona.nada.slice(0, 20))) falla(donde, 'does not say when she finds nothing');
+    for (const m of await p.valor(`(${examen})()`)) falla(donde, m);
+    await p.tecla('Escape', 27);
+    if (await p.valor('document.querySelector(".ona").open')) falla(donde, 'Escape does not close her');
+    if (!(await p.valor('document.activeElement.matches(".mando--ona")'))) falla(donde, 'the focus does not go back to the button');
+    for (const e of p.errores) falla(donde, e);
+    await p.cerrar();
+  }));
+
+  // With AI: five questions, and then she says goodbye and still helps to look.
+  let quedan = 5;
+  const recibidas = [];
+  const conIa = await servir({ ona: (q) => {
+    if (!q) return quedan ? { quedan, tope: 5 } : { quedan, tope: 5, motivo: 'agotado' };
+    recibidas.push(q);
+    if (recibidas.length === 2) return { quedan, motivo: 'fallo' };
+    quedan--;
+    return { texto: `Respuesta <img src=x onerror=alert(1)> ${recibidas.length}`, piezas: ['unho', 'inventada'], quedan, tope: 5 };
+  } });
+  try {
+    const p = await chrome.pagina({ ancho: 375, alto: 812, escala: 1 });
+    await p.ir(`${conIa.url}/proyectos/ona/`, 60);
+    await abrirOna(p, 'main [data-ona]');
+    if (!(await p.valor('document.querySelector(".cuenta").innerText')).includes('5')) falla('ona', 'does not say from the start how many questions there are');
+    for (let i = 1; i <= 6; i++) {
+      await preguntarle(p, `¿Qué es Unho? ${i}`);
+      if (i === 1) {
+        if (!(await ultimo(p)).includes('<img src=x') || await p.valor('!!document.querySelector(".turno img[src=x]")')) falla('ona', 'an answer is not treated as plain text');
+        if ((await ultimo(p, 'e.querySelectorAll(".cosa").length')) !== 1) falla('ona', 'shows a piece that does not exist');
+        if (!(await p.valor('document.querySelector(".cuenta b").textContent')).includes('4')) falla('ona', 'does not say how many are left');
+        for (const m of await p.valor(`(${examen})()`)) falla('ona', m);
+      }
+      if (i === 2 && !(await ultimo(p)).startsWith(textos.es.ona.fallo.slice(0, 15))) falla('ona', 'a failure is not explained');
+    }
+    if (recibidas[2].antes.length !== 1 || recibidas[5].antes.length !== 2) falla('ona', 'does not remember the last questions');
+    if (!(await ultimo(p)).startsWith(textos.es.ona.agotado.slice(0, 20))) falla('ona', 'does not say that there are no questions left');
+    await preguntarle(p, 'su linkedin');
+    if (recibidas.length !== 6) falla('ona', 'asks again with no questions left');
+    if (!(await ultimo(p, '[...e.querySelectorAll("a")].map((a)=>a.href).join()')).includes('linkedin')) falla('ona', 'does not help to look with no questions left');
+    // All but the greeting, which is not said twice.
+    const dichas = await p.valor('document.querySelectorAll(".turno").length');
+    await p.valor('[...document.querySelectorAll(".cosa[href^=\'/\']")].at(-1).click()');
+    await esperar(400);
+    await abrirOna(p, '[data-ona]');
+    if ((await p.valor('document.querySelectorAll(".turno").length')) !== dichas - 1) falla('ona', 'forgets the conversation on the next page');
+    for (const e of p.errores) falla('ona', e);
+    await p.cerrar();
+  } finally { conIa.cerrar(); }
+
+  // With no script there is nothing to press.
+  const p = await chrome.pagina({ ancho: 375 });
+  await p.mandar('Emulation.setScriptExecutionDisabled', { value: true });
+  await p.ir(`${sitio.url}/`, 60);
+  if (await p.valor('[...document.querySelectorAll("[data-ona], .pregunta")].some((e) => e.checkVisibility())')) falla('ona', 'can be pressed without scripts');
+  await p.cerrar();
+  return '';
+}
+
 const chrome = await abrirNavegador();
+let deOna = '';
 try {
   // 1. Every page at every size.
   const tamanos = [[320, 640, 'light'], [375, 812, 'dark'], [768, 1024, 'light'], [1280, 800, 'dark'], [1920, 1080, 'light']];
@@ -81,6 +181,8 @@ try {
     }
     await p.cerrar();
   }));
+
+  const suOna = mirarOna();
 
   // 2. What search engines read, straight from the served HTML, and every inside link.
   const p = await chrome.pagina({ ancho: 1280 });
@@ -131,6 +233,7 @@ try {
   if ((await fondo()) !== claro || (await t.valor('localStorage.getItem("tema")')) !== null) falla('theme', 'does not go back to the system');
 
   await todosLosTamanos;
+  deOna = await suOna ?? '';
 
   // 4. Without a connection: what was seen still opens, and the rest says so.
   // Only here, where the server can be turned off: the worker keeps its own connection to a published site.
@@ -153,5 +256,5 @@ try {
   await t.cerrar();
 } finally { await chrome.cerrar(); sitio.cerrar(); }
 
-console.log(fallos.length ? `${fallos.length} problems:\n- ${[...new Set(fallos)].join('\n- ')}` : `All good: ${paginas.length} pages at 5 sizes, links, search data, theme${fuera ? '' : ' and offline'}.`);
+console.log(fallos.length ? `${fallos.length} problems:\n- ${[...new Set(fallos)].join('\n- ')}` : `All good: ${paginas.length} pages at 5 sizes, links, search data, CV, theme${fuera ? deOna : ', Ona and offline'}.`);
 process.exitCode = fallos.length ? 1 : 0;

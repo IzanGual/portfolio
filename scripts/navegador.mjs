@@ -13,17 +13,28 @@ const CHROME = [
 
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function abrirNavegador() {
-  if (!CHROME) throw new Error('Chrome not found: set CHROME to its path');
+// Starts Chrome and waits for it to say where it listens. A busy machine can take long, and now and
+// then Chrome never gets there: a second try with a clean profile is enough.
+async function arrancar(intento = 1) {
   const perfil = mkdtempSync(join(tmpdir(), 'porfolio-'));
   const proceso = spawn(CHROME, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${perfil}`,
     '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--mute-audio', 'about:blank',
   ], { stdio: 'ignore' });
   const fichero = join(perfil, 'DevToolsActivePort');
-  for (let i = 0; i < 100 && !existsSync(fichero); i++) await esperar(100);
-  await esperar(150);
-  const [puerto, ruta] = readFileSync(fichero, 'utf8').trim().split('\n');
+  for (let i = 0; i < 300 && proceso.exitCode === null; i++) {
+    const [puerto, ruta] = existsSync(fichero) ? readFileSync(fichero, 'utf8').trim().split('\n') : [];
+    if (ruta) return { proceso, perfil, puerto, ruta };
+    await esperar(100);
+  }
+  proceso.kill();
+  if (intento < 3) return arrancar(intento + 1);
+  throw new Error('Chrome does not start');
+}
+
+export async function abrirNavegador() {
+  if (!CHROME) throw new Error('Chrome not found: set CHROME to its path');
+  const { proceso, perfil, puerto, ruta } = await arrancar();
   const ws = new WebSocket(`ws://127.0.0.1:${puerto}${ruta}`);
   await new Promise((ok, mal) => { ws.onopen = ok; ws.onerror = mal; });
 
@@ -78,12 +89,27 @@ export async function abrirNavegador() {
         if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
         return r.result.value;
       },
+      // Waits until something is true on the page, instead of guessing how long it takes.
+      async hasta(condicion, ms = 8000) {
+        for (const fin = Date.now() + ms; Date.now() < fin; await esperar(40)) if (await this.valor(`!!(${condicion})`)) return;
+        throw new Error(`never happens: ${condicion}`);
+      },
+      async tecla(key, codigo) {
+        const t = { key, code: key, windowsVirtualKeyCode: codigo };
+        await s('Input.dispatchKeyEvent', { type: 'keyDown', ...t, ...(key === 'Enter' && { text: '\r' }) });
+        await s('Input.dispatchKeyEvent', { type: 'keyUp', ...t });
+      },
       async foto({ entera = false, recorte } = {}) {
         const { data } = await s('Page.captureScreenshot', {
           format: 'png', captureBeyondViewport: entera,
           ...(recorte ? { clip: { scale: 1, ...recorte } } : {}),
         });
         return Buffer.from(data, 'base64');
+      },
+      // The dates Chrome writes inside are set still, so that the same page always gives the same file.
+      async pdf() {
+        const { data } = await s('Page.printToPDF', { preferCSSPageSize: true, printBackground: true, generateTaggedPDF: true, generateDocumentOutline: true });
+        return Buffer.from(Buffer.from(data, 'base64').toString('latin1').replace(/\/(Creation|Mod)Date \(D:\d{14}/g, '/$1Date (D:20260101000000'), 'latin1');
       },
       cerrar: () => mandar('Target.disposeBrowserContext', { browserContextId }),
     };

@@ -34,4 +34,11 @@ if (enlaces.size) {
   for (const id of enlaces.keys()) ojo.observe(document.getElementById(id));
 }
 
+// Ona is loaded the first time somebody wants to talk to her.
+for (const b of document.querySelectorAll('[data-ona]')) {
+  b.addEventListener('click', async () => {
+    try { (await import('__ONA__')).abrir(b.dataset.ona); } catch { location.hash = '#contacto'; }
+  });
+}
+
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('/sw.js');

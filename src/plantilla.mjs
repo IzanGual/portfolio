@@ -6,6 +6,8 @@ import { pieza, dibujo, fondo, marca, colores, repartir } from './motivos.mjs';
 repartir(proyectos);
 
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+// Each sentence in its own piece, so that it can start its own line.
+export const porFrases = (s) => s.split(/(?<=\.) /).map((x) => `<span>${esc(x)}</span>`).join(' ');
 const porSlug = (slug) => proyectos.find((p) => p.slug === slug);
 // A project with no English text keeps its Spanish page, also from the English side.
 const suIdioma = (p, lang) => (p[lang] ? lang : 'es');
@@ -22,21 +24,23 @@ const icono = {
   sol: '<circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   luna: '<path d="M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1Z"/>',
   proyectos: '<path d="M3 3h8v8H3ZM13 13h8v8h-8Z"/><path d="M13 11a8 8 0 0 1 8-8v8ZM3 21a8 8 0 0 1 8-8v8Z"/>',
-  trabajo: '<path d="M3 4h11v4H3ZM8 10h13v4H8ZM3 16h9v4H3Z"/>',
+  experiencia: '<path fill-rule="evenodd" d="M8 3h8v3h5v6H3V6h5Zm2 2v1h4V5ZM3 14h7v2h4v-2h7v7H3Z"/>',
   sobre: '<circle cx="12" cy="7.5" r="4.5"/><path d="M3 21a9 7 0 0 1 18 0Z"/>',
   contacto: '<path d="M3 4h18v13h-9l-5 4v-4H3Z"/>',
   atras: '<path d="M15.5 4 7 12l8.5 8" fill="none" stroke="currentColor" stroke-width="2.6"/>',
   delante: '<path d="M8.5 4 17 12l-8.5 8" fill="none" stroke="currentColor" stroke-width="2.6"/>',
+  bajar: '<path d="M12 3v12M6 10l6 6 6-6M4 21h16" fill="none" stroke="currentColor" stroke-width="2.4"/>',
   fuera: '<path d="M8 5h11v11M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2.4"/>',
 };
 const svg = (nombre, clase = 'icono') => `<svg class="${clase}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${icono[nombre]}</svg>`;
 
 // One small drawing per working rule, in the same language as the tiles.
 const reglas = [
+  // Many made, and the one that gets used.
+  `<rect width="100" height="100" fill="${colores.antimonio}"/>${Array.from({ length: 9 }, (_, i) => [15 + (i % 3) * 27, 15 + Math.floor(i / 3) * 27]).map(([x, y], i) => (i === 4 ? `<circle cx="50" cy="50" r="17" fill="${colores.cobalto}"/>` : `<rect x="${x - 3}" y="${y - 3}" width="22" height="22" fill="${colores.blanco}"/>`)).join('')}`,
   `<rect width="100" height="100" fill="${colores.cobalto}"/><circle cx="50" cy="50" r="30" fill="${colores.antimonio}"/>`,
   `<rect width="100" height="100" fill="${colores.hierro}"/><rect x="28" y="10" width="44" height="80" rx="7" fill="${colores.blanco}"/><path d="M72 46v37a7 7 0 0 1-7 7H28a44 44 0 0 1 44-44Z" fill="${colores.manganeso}"/>`,
   `<rect width="100" height="100" fill="${colores.cobre}"/><path d="M22 78V50a28 28 0 0 1 56 0V22" fill="none" stroke="${colores.blanco}" stroke-width="10"/><circle cx="22" cy="78" r="12" fill="${colores.antimonio}"/><circle cx="78" cy="22" r="12" fill="${colores.antimonio}"/>`,
-  `<rect width="100" height="100" fill="${colores.antimonio}"/>${[20, 43, 66].map((y, i) => `<rect x="12" y="${y}" width="76" height="14" rx="7" fill="${colores.blanco}"/><rect x="12" y="${y}" width="${[76, 52, 22][i]}" height="14" rx="7" fill="${colores.manganeso}"/>`).join('')}`,
 ];
 
 const estado = (p, lang) => `<span class="estado estado--${p.estado}">${textos[lang].estados[p.estado]}</span>`;
@@ -66,17 +70,30 @@ ${faltan ? crudas(faltan) : ''}</ul>`;
 
 // ---------------------------------------------------------------- Structured data
 
+// ---------------------------------------------------------------- Reaching him
+
+const cifras = (telefono) => telefono.replace(/\D/g, '');
+export const urlWhatsapp = (lang) => `https://wa.me/${cifras(persona.telefono)}?text=${encodeURIComponent(textos[lang].saludo)}`;
+const botonCv = (lang, clase = 'boton boton--linea') => `<a class="${clase}" href="${textos[lang].cv.fichero}" download>${svg('bajar')}${textos[lang].cv.boton}</a>`;
+const paraEscribir = (lang) => {
+  const t = textos[lang];
+  return [
+    persona.telefono && [urlWhatsapp(lang), t.porWhatsapp], persona.correo && [`mailto:${persona.correo}`, t.porCorreo], [persona.linkedin, t.porLinkedin],
+  ].filter(Boolean).map(([url, n], i) => `<a class="boton${i ? ' boton--linea' : ''}" href="${esc(url)}">${n}</a>`).join('');
+};
+
 const ID_PERSONA = `${DOMINIO}/#izan`;
 
 function datosPersona(lang, activo) {
   const t = textos[lang];
   return {
     '@type': 'Person', '@id': ID_PERSONA, name: persona.nombre, alternateName: persona.nombreCompleto,
-    url: `${DOMINIO}/`, image: `${DOMINIO}${activo.foto}`, jobTitle: lang === 'es' ? 'Desarrollador full-stack' : 'Full-stack developer',
+    url: `${DOMINIO}/`, image: `${DOMINIO}${activo.foto}`, jobTitle: t.cv.puesto,
     description: t.entrada, homeLocation: { '@type': 'Place', name: 'Castellón, España' },
     knowsLanguage: ['es', 'ca-valencia', 'en'], knowsAbout: t.con[0][1],
-    alumniOf: { '@type': 'EducationalOrganization', name: 'IES Vall d’Alba' },
-    sameAs: [persona.github, persona.linkedin], ...(persona.correo && { email: `mailto:${persona.correo}` }),
+    worksFor: { '@type': 'Organization', name: t.experiencia[0].donde }, hasOccupation: { '@type': 'Occupation', name: t.experiencia[0].puesto },
+    alumniOf: ['IES El Caminàs', 'IES Vall d’Alba'].map((name) => ({ '@type': 'EducationalOrganization', name })),
+    sameAs: [persona.github, persona.linkedin], ...(persona.correo && { email: `mailto:${persona.correo}` }), ...(persona.telefono && { telephone: persona.telefono }),
   };
 }
 
@@ -172,6 +189,7 @@ ${datos ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'ht
 <a class="yo" href="${t.inicio}"${enCasa ? ' aria-current="page"' : ''}><svg viewBox="0 0 100 100" aria-hidden="true">${marca}</svg>${persona.nombre}</a>
 <nav class="menu" aria-label="${t.navNombre}"><ul role="list">${Object.entries(t.nav).map(([id, n]) => `<li><a href="${ancla(id)}">${n}</a></li>`).join('')}</ul></nav>
 <div class="mandos">
+<button class="mando mando--ona" type="button" data-ona><span class="dibujo">${pieza('ona')}</span><span class="nombre">${t.ona.boton}</span></button>
 <a class="mando" href="${rutas[otro] ?? textos[otro].inicio}" lang="${otro}" hreflang="${otro}" aria-label="${t.otroIdioma.corto}, ${t.otroIdioma.largo}">${t.otroIdioma.corto}</a>
 <button class="mando" type="button" data-tema aria-label="${t.tema}">${svg('sol', 'icono sol')}${svg('luna', 'icono luna')}</button>
 </div>
@@ -195,17 +213,41 @@ export function casa(lang, activo) {
   const t = textos[lang];
   const cuerpo = `<section class="portada" id="proyectos">
 <div class="intro">
-<h1>${esc(t.h1)}</h1>
+<h1>${porFrases(t.h1)}</h1>
 <p>${esc(t.entrada)}</p>
-<p class="acciones"><a class="boton" href="#contacto">${t.hablar}</a></p>
+<p class="acciones"><a class="boton" href="#contacto">${t.hablar}</a>${botonCv(lang)}</p>
 </div>
 <div class="proyectos">
 <h2 class="oculto">${t.proyectosTitulo}</h2>
 ${muro(proyectos, lang)}
 </div>
 </section>
+<section class="pregunta" aria-labelledby="t-pregunta">
+<span class="dibujo">${pieza('ona')}</span>
+<div>
+<h2 id="t-pregunta">${t.ona.titulo}</h2>
+<p>${esc(t.ona.texto)}</p>
+<ul role="list">${t.ona.ejemplos.map((x) => `<li><button type="button" data-ona="${esc(x)}">${esc(x)}</button></li>`).join('')}</ul>
+</div>
+</section>
+<section class="experiencia" id="experiencia" aria-labelledby="t-experiencia">
+<div class="resumen">
+<h2 id="t-experiencia">${t.experienciaTitulo}</h2>
+<p class="acciones">${botonCv(lang, 'boton')}</p>
+</div>
+<ol class="empleos" role="list">
+${t.experiencia.map((e) => `<li><span class="cuando">${e.cuando}</span><div><h3>${esc(e.puesto).replace(/full-stack/i, '<span class="junto">$&</span>')}</h3><p class="donde">${esc(e.donde)}${e.sigue ? `<span class="estado estado--marcha">${t.ahora}</span>` : ''}</p><p>${esc(e.texto)}</p></div></li>`).join('\n')}
+</ol>
+<div class="estudios" id="estudios">
+<h3>${t.estudiosTitulo}</h3>
+<ol role="list">
+${t.estudios.map(([a, b, c]) => `<li><span class="cuando">${a}</span><div><strong>${esc(b)}</strong><p>${esc(c)}</p></div></li>`).join('\n')}
+</ol>
+</div>
+</section>
 <section class="trabajo" id="trabajo" aria-labelledby="t-trabajo">
 <h2 id="t-trabajo">${t.trabajoTitulo}</h2>
+<p class="entrada">${esc(t.trabajoEntrada)}</p>
 <ul class="reglas" role="list">
 ${t.trabajo.map(([a, b], i) => `<li><svg viewBox="0 0 100 100" aria-hidden="true">${reglas[i]}</svg><div><h3>${esc(a)}</h3><p>${esc(b)}</p></div></li>`).join('\n')}
 </ul>
@@ -217,13 +259,7 @@ ${t.trabajo.map(([a, b], i) => `<li><svg viewBox="0 0 100 100" aria-hidden="true
 ${t.sobre.map((x) => `<p>${esc(x)}</p>`).join('\n')}
 <p>${esc(t.idiomas)}</p>
 </div>
-<div class="camino">
-<h3>${t.caminoTitulo}</h3>
-<ol role="list">
-${t.camino.map(([a, b, c]) => `<li><span class="cuando">${a}</span><div><strong>${esc(b)}</strong><p>${esc(c)}</p></div></li>`).join('\n')}
-</ol>
-</div>
-<div class="con">
+<div class="con" id="con">
 <h3>${t.conTitulo}</h3>
 ${t.con.map(([a, l]) => `<h4>${a}</h4>\n<ul class="fichas" role="list">${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join('\n')}
 </div>
@@ -232,7 +268,8 @@ ${t.con.map(([a, l]) => `<h4>${a}</h4>\n<ul class="fichas" role="list">${l.map((
 <div>
 <h2 id="t-contacto">${t.contactoTitulo}</h2>
 <p>${esc(t.contacto)}</p>
-<p class="acciones">${persona.correo ? `<a class="boton" href="mailto:${persona.correo}">${t.porCorreo}</a>` : ''}<a class="boton" href="${persona.linkedin}">${t.porLinkedin}</a><a class="boton boton--linea" href="${persona.github}">${t.porGithub}</a></p>
+<p class="acciones">${paraEscribir(lang)}${botonCv(lang)}</p>
+${persona.telefono ? `<p class="llamar"><a href="tel:+${cifras(persona.telefono)}">${persona.telefono}</a></p>` : ''}
 </div>
 </section>`;
   const barra = `<nav class="barra" aria-label="${t.navNombre}"><ul role="list">${Object.entries(t.navCorta).map(([id, n]) => `<li><a href="#${id}">${svg(id)}<span>${n}</span></a></li>`).join('')}</ul></nav>`;
@@ -271,7 +308,7 @@ ${cenefa(p.slug)}
 <h1>${esc(p.nombre)}</h1>
 <p class="frase">${esc(x.frase)}</p>
 <p class="datos">${estado(p, lang)}${p.anio ? `<span>${p.anio}</span>` : ''}${p.parte ? `<span>${f.forma} <a href="${urlProyecto(porSlug(p.parte), lang)}">${esc(porSlug(p.parte).nombre)}</a></span>` : ''}</p>
-${enlaces.length ? `<p class="acciones">${enlaces.map(fuera).join('')}</p>` : ''}
+${enlaces.length || p.slug === 'ona' ? `<p class="acciones">${enlaces.map(fuera).join('')}${p.slug === 'ona' ? `<button class="boton${enlaces.length ? ' boton--linea' : ''}" type="button" data-ona>${t.ona.boton}</button>` : ''}</p>` : ''}
 </header>
 <div class="texto">
 ${x.que.length ? `<section><h2>${f.que}</h2>${x.que.map((y) => `<p>${esc(y)}</p>`).join('')}</section>` : ''}
@@ -316,6 +353,89 @@ export function suelta(cual, lang, activo) {
   });
 }
 
+// ---------------------------------------------------------------- What the portfolio's Ona can show
+
+// Extra words people use for each part. The projects bring their own, from their texts.
+const CLAVES = {
+  proyectos: 'proyectos apps aplicaciones porfolio portfolio portafolio programas webs lista creado ejemplos projects applications list made built examples',
+  experiencia: 'experiencia profesional trabajado trabajos empleo empleos empresa empresas puesto laboral trayectoria actualmente experience worked jobs job company companies career currently employer',
+  estudios: 'estudios estudiado estudiar formacion titulo titulacion carrera universidad grado instituto curso cursos fp daw smr nota notas master certificados studies studied education degree university course courses school grades',
+  cv: 'cv curriculum vitae resume pdf descargar bajar download',
+  contacto: 'contacto contactar hablar escribir escribirle llamar llamarle telefono movil numero whatsapp wasap guasap correo email mail mensaje linkedin contratar contratarlo presupuesto precio cobra cuesta disponible disponibilidad entrevista equipo freelance colaborar contact reach write call phone number message hire hiring price available interview team',
+  trabajo: 'trabaja ia inteligencia artificial claude chatgpt copilot metodo reglas proceso calidad works ai artificial intelligence method rules process quality',
+  con: 'tecnologias tecnologia lenguaje lenguajes programacion programar herramientas stack technologies technology languages programming tools skills',
+  ona: 'eres tu asistente bot robot chat assistant',
+  sobre: 'persona biografia edad vive ciudad deporte pertiga aficiones idiomas ingles valenciano foto age lives city sport vault hobbies spoken english photo',
+};
+
+export function paraOna(lang, activo) {
+  const t = textos[lang];
+  const o = t.ona;
+  const a = (id) => `${t.inicio}#${id}`;
+  const cosa = (url, dibujo_, titulo, texto_, mas = '', atributos = '') => `<a class="cosa" href="${url}"${atributos}>${dibujo_}<span><strong>${esc(titulo)}</strong><span>${esc(texto_)}</span>${mas}</span></a>`;
+  const lista = (filas, id, boton) => `<div class="cosa cosa--lista"><ul role="list">${filas.map(([x, y]) => `<li><strong>${esc(x)}</strong><span>${esc(y)}</span></li>`).join('')}</ul><a class="boton boton--linea" href="${a(id)}">${boton}</a></div>`;
+  const partes = [
+    { id: 'proyectos', nombre: t.proyectosTitulo, texto: '', html: `<div class="cosa cosa--lista"><div class="murito" aria-hidden="true">${proyectos.slice(0, 12).map((p) => `<span class="dibujo">${pieza(p.slug)}</span>`).join('')}</div><a class="boton boton--linea" href="${a('proyectos')}">${o.verProyectos.replace('#', proyectos.length)}</a></div>` },
+    { id: 'experiencia', nombre: t.experienciaTitulo, texto: t.experiencia.map((e) => `${e.puesto} ${e.donde} ${e.texto}`).join(' '), html: lista(t.experiencia.filter((e) => !e.otro).slice(0, 3).map((e) => [e.puesto, `${e.donde}. ${e.cuando}`]), 'experiencia', o.verExperiencia) },
+    { id: 'estudios', nombre: t.estudiosTitulo, texto: t.estudios.flat().join(' '), html: lista(t.estudios.filter((_, i) => i !== 1).map(([x, y]) => [y, x]), 'estudios', o.verEstudios) },
+    { id: 'cv', nombre: t.cv.titulo, texto: '', html: cosa(t.cv.fichero, svg('bajar'), ...o.cv, '', ' download') },
+    { id: 'contacto', nombre: t.contactoTitulo, texto: '', html: `<div class="cosa cosa--lista"><strong>${o.contacto}</strong><p class="acciones">${paraEscribir(lang)}</p></div>` },
+    { id: 'trabajo', nombre: '', texto: t.trabajo.flat().join(' '), html: cosa(a('trabajo'), `<span class="dibujo"><svg viewBox="0 0 100 100" aria-hidden="true">${reglas[0]}</svg></span>`, ...o.trabajo) },
+    { id: 'con', nombre: '', mas: t.con.flatMap(([, l]) => l).join(' '), texto: '', html: `<div class="cosa cosa--lista"><ul class="fichas" role="list">${t.con[0][1].slice(0, 8).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><a class="boton boton--linea" href="${a('con')}">${o.con}</a></div>` },
+    { id: 'sobre', nombre: '', texto: `${t.sobre.join(' ')} ${t.idiomas}`, html: cosa(a('sobre'), `<img src="${activo.foto}" width="64" height="64" alt="">`, ...o.sobre) },
+  ].map(({ mas = '', ...p }) => ({ ...p, claves: `${CLAVES[p.id]} ${mas}` }));
+  return [...partes, ...proyectos.map((p) => {
+    const x = texto(p, lang);
+    return { id: p.slug, nombre: p.nombre, claves: CLAVES[p.slug] ?? '', frase: `${x.frase} ${x.descripcion}`, texto: [...x.que, x.problema, ...x.funciones].join(' '), html: cosa(urlProyecto(p, lang), `<span class="dibujo">${pieza(p.slug)}</span>`, p.nombre, x.frase, estado(p, lang)) };
+  })];
+}
+
+// ---------------------------------------------------------------- The CV: one printed page
+
+export function cv(lang, fuente) {
+  const t = textos[lang];
+  const c = t.cv;
+  const datos = [[`${DOMINIO}${t.inicio}`, `izangual.de${lang === 'en' ? '/en' : ''}`], persona.telefono && [`tel:+${cifras(persona.telefono)}`, persona.telefono], persona.correo && [`mailto:${persona.correo}`, persona.correo], [persona.linkedin, 'linkedin.com/in/izan-gual-martinez'], [persona.github, 'github.com/IzanGual']].filter(Boolean);
+  const fila = (cuando, titulo, donde, texto_ = '') => `<li><span class="cuando">${esc(cuando)}</span><div><h3>${esc(titulo)} <span>${esc(donde)}</span></h3>${texto_ && `<p>${esc(texto_)}</p>`}</div></li>`;
+  const suelto = (que, html) => `<li><span class="cuando">${que}</span><p>${html}</p></li>`;
+  // «Unho junta las apps…»: the name that opens the sentence is the title.
+  const conNombre = (n, d) => (d.startsWith(`${n} `) ? `<b>${esc(n)}</b>${esc(d.slice(n.length))}` : `<b>${esc(n)}.</b> ${esc(d)}`);
+  // What is already in use, not what is still being tested.
+  const mios = proyectos.filter((p) => p.estado === 'marcha').slice(0, 5);
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${persona.nombreCompleto} · ${c.titulo}</title><meta name="author" content="${persona.nombreCompleto}"><style>
+@font-face{font-family:A;src:url(${fuente});font-weight:200 800}
+@page{size:A4;margin:0}
+*{margin:0;box-sizing:border-box}
+body{width:210mm;font:400 9.4pt/1.4 A;color:${colores.tinta};background:#fff}
+a{color:inherit;text-decoration:none}
+.friso{display:flex;height:11mm;overflow:hidden}.friso svg{display:block;flex:none;width:11mm;height:11mm}
+main{padding:7.5mm 16mm 0}
+header{display:grid;grid-template-columns:1fr auto;gap:0 10mm;align-items:end}
+h1{font-size:25pt;line-height:1;font-weight:800;letter-spacing:-.025em}
+.puesto{margin-top:1.8mm;font-size:12.5pt;color:${colores.cobalto};font-weight:600}
+header ul{font-size:9.2pt;text-align:right;line-height:1.5}
+.perfil{margin-top:4mm;font-size:10pt;text-wrap:pretty}
+h2{margin:4.6mm 0 1.9mm;padding-top:2.3mm;border-top:.9mm solid ${colores.cobalto};font-size:12pt;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+ul{list-style:none;padding:0}
+section>ul{display:grid;gap:1.7mm}
+section>ul>li{display:grid;grid-template-columns:41mm 1fr;gap:4mm}
+.cuando{color:#5a5366;font-size:9pt;line-height:1.46}
+h3,.cuando{text-wrap:pretty}
+h3{font-size:9.7pt;font-weight:700;line-height:1.36}h3 span{font-weight:400;color:#5a5366}h3 span::before{content:"· "}
+p{hyphens:manual}
+.final{margin-top:4.6mm;padding-top:2.6mm;border-top:.9mm solid ${colores.cobalto}}.final .cuando{color:inherit}
+</style></head><body>
+<div class="friso" aria-hidden="true">${Array.from({ length: 20 }, (_, i) => pieza(proyectos[i % proyectos.length].slug, i >= proyectos.length ? ` style="rotate:${(i % 4) * 90}deg"` : '')).join('')}</div>
+<main>
+<header><div><h1>${persona.nombreCompleto}</h1><p class="puesto">${c.puesto}</p></div><ul><li>${c.lugar}</li>${datos.map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join('')}</ul></header>
+<p class="perfil">${esc(c.perfil)}</p>
+<section><h2>${t.experienciaTitulo}</h2><ul>${t.experiencia.map((e) => fila(e.cuando, e.puesto, e.donde, e.texto)).join('')}</ul></section>
+<section><h2>${c.proyectos}</h2><ul>${mios.map((p) => suelto(`${p.anio}, ${t.estados[p.estado].toLowerCase()}`, conNombre(p.nombre, texto(p, lang).descripcion))).join('')}${suelto('', esc(c.todos))}</ul></section>
+<section><h2>${t.estudiosTitulo}</h2><ul>${t.estudios.map(([x, y, z]) => fila(x, y, z)).join('')}</ul></section>
+<section class="final"><ul>${suelto(`<b>${c.con}</b>`, esc(c.tecnologias))}${suelto(`<b>${c.idiomas}</b>`, esc(t.idiomas))}${suelto(`<b>${c.otros}</b>`, esc(c.carne))}</ul></section>
+</main></body></html>`;
+}
+
 // ---------------------------------------------------------------- For assistants
 
 export function llms(completo) {
@@ -333,13 +453,16 @@ export function llms(completo) {
   return `${[
     `# ${persona.nombre}`,
     `> ${t.descripcion}`,
-    `${t.entrada}\n\nNombre completo: ${persona.nombreCompleto}. LinkedIn: ${persona.linkedin}. GitHub: ${persona.github}.`,
+    `${t.entrada}\n\nNombre completo: ${persona.nombreCompleto}. LinkedIn: ${persona.linkedin}. GitHub: ${persona.github}.${persona.telefono ? ` WhatsApp: ${persona.telefono}.` : ''} CV: ${DOMINIO}${t.cv.fichero}`,
     ...(completo ? [
-      `## ${t.trabajoTitulo}`, t.trabajo.map(([a, b]) => `- ${a}. ${b}`).join('\n'),
+      `## ${t.experienciaTitulo}`, t.experiencia.map((e) => `- ${e.cuando}: ${e.puesto}, ${e.donde}. ${e.texto}`).join('\n'),
+      `## ${t.estudiosTitulo}`, t.estudios.map(([a, b, c]) => `- ${a}: ${b}. ${c}`).join('\n'),
+      `## ${t.trabajoTitulo}`, t.trabajoEntrada, t.trabajo.map(([a, b]) => `- ${a}. ${b}`).join('\n'),
       `## ${t.sobreTitulo}`, ...t.sobre, t.idiomas,
-      `## ${t.caminoTitulo}`, t.camino.map(([a, b, c]) => `- ${a ? `${a}: ` : ''}${b}. ${c}`).join('\n'),
+      `## ${t.conTitulo}`, t.con.map(([a, l]) => `- ${a}: ${l.join(', ')}.`).join('\n'),
       `# ${t.proyectosTitulo}`, ...proyectos.map(bloque),
     ] : [
+      `## ${t.experienciaTitulo}`, t.experiencia.map((e) => `- ${e.cuando}: ${e.puesto}, ${e.donde}.`).join('\n'),
       `## ${t.proyectosTitulo}`, proyectos.map(bloque).join('\n'),
       '## Más', `- [Todo el contenido en un solo texto](${DOMINIO}/llms-full.txt)\n- [English version](${DOMINIO}/en/): ${textos.en.descripcion}`,
     ]),

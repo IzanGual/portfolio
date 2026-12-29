@@ -1,5 +1,5 @@
-// Prepares every picture the site needs: the screenshots of each project, icons, share cards and the
-// pictures shown when installing. Only what has changed is done again (`publico/huellas.json`).
+// Prepares every picture the site needs: the screenshots of each project, icons, share cards, the
+// pictures shown when installing, and the CV as a PDF. Only what has changed is done again (`publico/huellas.json`).
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { persona, textos } from '../contenido/sitio.mjs';
 import { CONTENIDO, imagenesDe, proyectos } from '../src/fichas.mjs';
 import { pieza, marca, repartir } from '../src/motivos.mjs';
+import { cv, porFrases } from '../src/plantilla.mjs';
 import { abrirNavegador } from './navegador.mjs';
 import { servir } from './servir.mjs';
 
@@ -26,9 +27,9 @@ function tarjetaCasa(lang) {
   const otros = proyectos.filter((p) => p !== grande);
   // The large one and twelve more; when there are fewer projects, their tiles are laid again, turned.
   const resto = Array.from({ length: 12 }, (_, i) => [(otros[i] ?? otros[(i * 5 + 2) % otros.length]).slug, i < otros.length ? 0 : [90, 180, 270][i % 3]]);
-  return hoja(`<main><div>${nombre(lang)}<h1>${esc(textos[lang].h1)}</h1></div><ul><li class="g">${pieza(grande.slug)}</li>${resto.map(([s, g]) => `<li style="rotate:${g}deg">${pieza(s)}</li>`).join('')}</ul></main>`,
+  return hoja(`<main><div>${nombre(lang)}<h1>${porFrases(textos[lang].h1)}</h1></div><ul><li class="g">${pieza(grande.slug)}</li>${resto.map(([s, g]) => `<li style="rotate:${g}deg">${pieza(s)}</li>`).join('')}</ul></main>`,
     `${comun}main{display:grid;grid-template-columns:1fr 640px;height:630px}main>div{padding:56px 40px 56px 56px;display:flex;flex-direction:column;justify-content:space-between}
-h1{font-size:58px;line-height:1.04;letter-spacing:-.025em;text-wrap:balance}ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,155px);grid-auto-rows:154px;gap:5px;background:#d5dde5;padding:0 0 0 5px;align-content:start}.g{grid-area:span 2/span 2}.yo{flex-wrap:wrap}.yo span{display:none}`);
+h1{font-size:58px;line-height:1.04;letter-spacing:-.025em;text-wrap:balance}h1 span{display:block}ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,155px);grid-auto-rows:154px;gap:5px;background:#d5dde5;padding:0 0 0 5px;align-content:start}.g{grid-area:span 2/span 2}.yo{flex-wrap:wrap}.yo span{display:none}`);
 }
 function tarjetaProyecto(p, lang) {
   return hoja(`<ul>${[0, 1, 2, 3, 4, 5].map((i) => `<li style="rotate:${(i % 4) * 90}deg">${pieza(p.slug)}</li>`).join('')}</ul><main><h1${p.nombre.length > 16 ? ' class="l"' : ''}>${esc(p.nombre)}</h1><h2>${esc(p[lang].frase)}</h2>${nombre(lang)}</main>`,
@@ -114,6 +115,21 @@ try {
     hechas++;
   }
   for (const f of readdirSync(join(PUBLICO, 'og'))) if (!tarjetas.has(f.slice(0, -4))) rmSync(join(PUBLICO, 'og', f));
+
+  // ---------------------------------------------------------------- The CV
+  for (const lang of ['es', 'en']) {
+    const html = cv(lang, fuente);
+    const ruta = textos[lang].cv.fichero.slice(1);
+    if (!toca(ruta, html)) continue;
+    const p = await pagina({ ancho: 1200, alto: 630, escala: 1 });
+    poner.set(`/__cv/${lang}`, html);
+    await p.ir(`${sitio.url}/__cv/${lang}`, 0);
+    await p.valor('document.fonts.ready.then(()=>1)');
+    const pdf = await p.pdf();
+    if (pdf.toString('latin1').match(/\/Type \/Page\b/g).length !== 1) throw new Error(`${ruta} does not fit on one page: shorten its texts`);
+    guardar(ruta, pdf);
+    hechas++;
+  }
 
   // ---------------------------------------------------------------- Icons
   if (['iconos/apple.png', 'iconos/192.png', 'iconos/512.png', 'favicon.ico'].filter((r) => toca(r, marca)).length) {
