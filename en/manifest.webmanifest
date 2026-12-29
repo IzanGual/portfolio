@@ -2,7 +2,7 @@
  "id": "/",
  "name": "Izan Gual: projects",
  "short_name": "Izan Gual",
- "description": "I’m Izan Gual, a full-stack developer in Castellón, Spain. With AI, making software is easy now; the hard part is getting it used. My projects, experience and CV.",
+ "description": "The website of Izan Gual Martínez, a full-stack developer in Castellón, Spain: his projects with AI, his experience and how to reach him.",
  "lang": "en",
  "start_url": "/en/",
  "scope": "/",
@@ -42,14 +42,14 @@
    "sizes": "780x1688",
    "type": "image/png",
    "form_factor": "narrow",
-   "label": "Izan Gual · Full-stack developer in Castellón, Spain"
+   "label": "Izan Gual Martínez · Full-stack developer in Castellón, Spain"
   },
   {
    "src": "/iconos/ancha-en.png",
    "sizes": "1280x800",
    "type": "image/png",
    "form_factor": "wide",
-   "label": "Izan Gual · Full-stack developer in Castellón, Spain"
+   "label": "Izan Gual Martínez · Full-stack developer in Castellón, Spain"
   }
  ]
 }

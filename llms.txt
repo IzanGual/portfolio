@@ -1,8 +1,8 @@
 # Izan Gual
 
-> Soy Izan Gual, desarrollador full-stack en Castellón. Con IA, hacer software ya es fácil; lo difícil es que se use. Mis proyectos, mi experiencia y mi CV.
+> La web de Izan Gual Martínez, desarrollador full-stack en Castellón: sus proyectos con IA, su experiencia y cómo hablar con él.
 
-Soy Izan Gual, desarrollador full-stack en Castellón. Con la IA, y con modelos mejores cada día, crear una app cuesta muy poco. Por eso hay tantas, y por eso yo también hago muchas. Lo que me parece difícil viene después: darlas a conocer y que la gente las use de verdad.
+Soy Izan Gual Martínez, desarrollador full-stack en Castellón. Con la IA, y con modelos mejores cada día, crear una app cuesta muy poco. Por eso hay tantas, y por eso yo también hago muchas. Lo que me parece difícil viene después: darlas a conocer y que la gente las use de verdad.
 
 Nombre completo: Izan Gual Martínez. LinkedIn: https://www.linkedin.com/in/izan-gual-martinez. GitHub: https://github.com/IzanGual. WhatsApp: +34 622 766 237. CV: todavía no se puede descargar.
 
@@ -29,4 +29,4 @@ Nombre completo: Izan Gual Martínez. LinkedIn: https://www.linkedin.com/in/izan
 ## Más
 
 - [Todo el contenido en un solo texto](https://izangual.de/llms-full.txt)
-- [English version](https://izangual.de/en/): I’m Izan Gual, a full-stack developer in Castellón, Spain. With AI, making software is easy now; the hard part is getting it used. My projects, experience and CV.
+- [English version](https://izangual.de/en/): The website of Izan Gual Martínez, a full-stack developer in Castellón, Spain: his projects with AI, his experience and how to reach him.

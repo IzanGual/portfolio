@@ -2,7 +2,7 @@
  "id": "/",
  "name": "Izan Gual: proyectos",
  "short_name": "Izan Gual",
- "description": "Soy Izan Gual, desarrollador full-stack en Castellón. Con IA, hacer software ya es fácil; lo difícil es que se use. Mis proyectos, mi experiencia y mi CV.",
+ "description": "La web de Izan Gual Martínez, desarrollador full-stack en Castellón: sus proyectos con IA, su experiencia y cómo hablar con él.",
  "lang": "es",
  "start_url": "/",
  "scope": "/",
@@ -42,14 +42,14 @@
    "sizes": "780x1688",
    "type": "image/png",
    "form_factor": "narrow",
-   "label": "Izan Gual · Desarrollador full-stack en Castellón"
+   "label": "Izan Gual Martínez · Desarrollador full-stack en Castellón"
   },
   {
    "src": "/iconos/ancha-es.png",
    "sizes": "1280x800",
    "type": "image/png",
    "form_factor": "wide",
-   "label": "Izan Gual · Desarrollador full-stack en Castellón"
+   "label": "Izan Gual Martínez · Desarrollador full-stack en Castellón"
   }
  ]
 }
