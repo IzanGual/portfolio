@@ -9,7 +9,8 @@
 // It is an open door that spends money, so every doubt closes it: a count that cannot be read or kept means
 // no AI, and whatever was sent to the model counts as spent. The page then goes on searching, for free.
 //
-// The hosting runs PHP 7.4: nothing newer here. The CI tests it with that version.
+// It reaches the hosting by itself after each merge, and PHP 7.4 runs it there: nothing newer here. The CI tests
+// it with that version.
 declare(strict_types=1);
 ini_set('display_errors', '0');
 date_default_timezone_set('Europe/Madrid');

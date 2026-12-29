@@ -1,6 +1,6 @@
 // Pages: network first, then what was saved, then the offline page. Everything else is named by its
 // content or versioned with the site, so what was saved always wins.
-const VERSION = 'b23212a814';
+const VERSION = 'cdd63ca76e';
 const PRIMERO = ["/","/en/","/sin-conexion.html","/en/offline.html","/a/estilos.1d2926f8d8.css","/a/app.ce3ef6656c.js","/a/atkinson.18b2a1a39a.woff2","/img/izan.0ca79e1418.webp","/a/ona.de3258dd45.js","/a/buscar.d250c88e07.js","/a/ona-es.fcbdcfec15.json","/a/ona-en.015c25b702.json","/iconos/marca.svg"];
 
 self.addEventListener('install', (e) => {
