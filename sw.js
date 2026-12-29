@@ -1,7 +1,7 @@
 // Pages: network first, then what was saved, then the offline page. Everything else is named by its
 // content or versioned with the site, so what was saved always wins.
-const VERSION = '3a6e964650';
-const PRIMERO = ["/","/en/","/sin-conexion.html","/en/offline.html","/a/estilos.8414d6d321.css","/a/app.3bcc754a8f.js","/a/atkinson.18b2a1a39a.woff2","/img/izan.0ca79e1418.webp","/a/ona.13914d8df8.js","/a/buscar.d250c88e07.js","/a/ona-es.b2ef96dc0f.json","/a/ona-en.f61f513e55.json","/iconos/marca.svg"];
+const VERSION = '251abb54c0';
+const PRIMERO = ["/","/en/","/sin-conexion.html","/en/offline.html","/a/estilos.1d2926f8d8.css","/a/app.ce3ef6656c.js","/a/atkinson.18b2a1a39a.woff2","/img/izan.0ca79e1418.webp","/a/ona.de3258dd45.js","/a/buscar.d250c88e07.js","/a/ona-es.fcbdcfec15.json","/a/ona-en.015c25b702.json","/iconos/marca.svg"];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRIMERO)).then(() => self.skipWaiting()));

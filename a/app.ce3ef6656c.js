@@ -37,7 +37,7 @@ if (enlaces.size) {
 // Ona is loaded the first time somebody wants to talk to her.
 for (const b of document.querySelectorAll('[data-ona]')) {
   b.addEventListener('click', async () => {
-    try { (await import('/a/ona.13914d8df8.js')).abrir(b.dataset.ona); } catch { location.hash = '#contacto'; }
+    try { (await import('/a/ona.de3258dd45.js')).abrir(b.dataset.ona); } catch { location.hash = '#contacto'; }
   });
 }
 

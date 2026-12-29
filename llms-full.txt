@@ -4,7 +4,7 @@
 
 Soy Izan Gual, desarrollador full-stack en Castellón. Con la IA, y con modelos mejores cada día, crear una app cuesta muy poco. Por eso hay tantas, y por eso yo también hago muchas. Lo que me parece difícil viene después: darlas a conocer y que la gente las use de verdad.
 
-Nombre completo: Izan Gual Martínez. LinkedIn: https://www.linkedin.com/in/izan-gual-martinez. GitHub: https://github.com/IzanGual. CV: https://izangual.de/cv/izan-gual-cv.pdf
+Nombre completo: Izan Gual Martínez. LinkedIn: https://www.linkedin.com/in/izan-gual-martinez. GitHub: https://github.com/IzanGual. WhatsApp: +34 622 766 237. CV: todavía no se puede descargar.
 
 ## Experiencia
 
@@ -16,10 +16,10 @@ Nombre completo: Izan Gual Martínez. LinkedIn: https://www.linkedin.com/in/izan
 
 ## Estudios
 
-- 2025 – 2026: Inteligencia Artificial y Big Data. Curso de especialización, IES El Caminàs, Castellón.
-- 2025: Transformación digital e IA para la empresa. Cámara de Comercio de Castellón. Automatizaciones con n8n y Make.
-- 2023 – 2025: Desarrollo de Aplicaciones Web. Grado superior, IES Vall d’Alba. Nota media de 9,2 y un 10 en el proyecto final, ClassBridge.
-- 2021 – 2023: Sistemas Microinformáticos y Redes. Grado medio, IES Vall d’Alba. Nota media de 8,9.
+- 2025 – 2026: Inteligencia Artificial y Big Data, IES El Caminàs, Castellón. Curso de especialización.
+- 2025: Transformación digital e IA para la empresa, Cámara de Comercio de Castellón. Automatizaciones con n8n y Make.
+- 2023 – 2025: Desarrollo de Aplicaciones Web, IES Vall d’Alba. Grado superior. Nota media de 9,2 y un 10 en el proyecto final, ClassBridge.
+- 2021 – 2023: Sistemas Microinformáticos y Redes, IES Vall d’Alba. Grado medio. Nota media de 8,9.
 
 ## Cómo trabajo
 

@@ -272,6 +272,7 @@ border: 0; font-family: inherit; font-size: 1rem; font-weight: 700; line-height:
 & .icono { width: 1.05rem; height: 1.05rem; }
 }
 .boton--linea { background: none; color: var(--acento); box-shadow: inset 0 0 0 2px currentColor; }
+.boton--espera { background: none; color: var(--suave); border: 2px dashed currentColor; font-weight: 500; cursor: default; }
 .pie {
 display: grid; gap: 0.5rem; padding-block: 2rem; color: var(--suave); font-size: 0.94rem;
 & ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
@@ -393,7 +394,7 @@ background: var(--junta); border-radius: 6px;
 }
 @media (hover: hover) {
 .menu a:hover, .mando:hover { background: var(--junta); }
-.boton:hover { filter: brightness(1.12); }
+.boton:not(.boton--espera):hover { filter: brightness(1.12); }
 .boton--linea:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 .pregunta button:hover, .ejemplos button:hover, .cosa[href]:hover { box-shadow: inset 0 0 0 2px var(--acento); }
 .miga a:hover, .vecinos a:hover strong, .pieza:hover .placa a { text-decoration: underline; }

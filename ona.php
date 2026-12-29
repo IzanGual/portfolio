@@ -4,7 +4,10 @@
 //
 // The key lives outside the web folder and outside git, in `ona-llave.php`, one folder above this file:
 //   <?php return ['clave' => '...'];
-// It can also change 'modelo', 'url' (any server that speaks the Messages API), 'por_visita' and 'por_dia'.
+// It can also change 'modelo', 'url' (any server that speaks the Messages API), 'por_visita', 'por_dia' and 'por_mes'.
+//
+// It is an open door that spends money, so every doubt closes it: a count that cannot be read or kept means
+// no AI, and whatever was sent to the model counts as spent. The page then goes on searching, for free.
 declare(strict_types=1);
 ini_set('display_errors', '0');
 date_default_timezone_set('Europe/Madrid');
@@ -54,6 +57,7 @@ Nombres que existen:
 No anuncies la pieza ni digas «aquí debajo»: aparece sola.';
 const PIEZAS = 'proyectos,experiencia,estudios,cv,contacto,trabajo,con,sobre,unho,ona,stock,caterings,personal,onia,eco,classbridge,inicio';
 const LARGO = 300;
+const MUCHO = 6000;
 
 function responder(array $datos, int $codigo = 200): never
 {
@@ -65,15 +69,23 @@ function responder(array $datos, int $codigo = 200): never
     exit;
 }
 
-/** Adds to today's count, all in one go. Only a code that cannot be turned back into an address is kept, and only until tomorrow. */
+/**
+ * The counts of the visitor, the day and the month, read and changed all in one go. 1 asks for a question, -1 gives
+ * it back, 0 only looks. Only a code that cannot be turned back into an address is kept, and only until tomorrow.
+ */
 function contar(array $c, int $suma): array
 {
+    $cerrado = ['quedan' => 0, 'motivo' => 'sin-ia'];
     $carpeta = $c['estado'];
-    if (!is_dir($carpeta) && !@mkdir($carpeta, 0700, true) && !is_dir($carpeta)) return ['quedan' => 0, 'motivo' => 'sin-ia'];
-    $f = @fopen("$carpeta/hoy.json", 'c+');
-    if (!$f || !flock($f, LOCK_EX)) return ['quedan' => 0, 'motivo' => 'sin-ia'];
-    $hoy = json_decode((string) stream_get_contents($f), true);
-    if (($hoy['dia'] ?? '') !== date('Y-m-d')) $hoy = ['dia' => date('Y-m-d'), 'sal' => bin2hex(random_bytes(16)), 'total' => 0, 'visitas' => []];
+    if (!is_dir($carpeta) && !@mkdir($carpeta, 0700, true) && !is_dir($carpeta)) return $cerrado;
+    $f = @fopen("$carpeta/cuenta.json", 'c+');
+    if (!$f || !flock($f, LOCK_EX)) return $cerrado;
+    $escrito = (string) stream_get_contents($f);
+    $n = json_decode($escrito, true);
+    if ($escrito !== '' && !is_array($n)) return $cerrado;
+    $n = ($n ?? []) + ['dia' => '', 'mes' => '', 'del_mes' => 0];
+    if ($n['mes'] !== date('Y-m')) $n = ['mes' => date('Y-m'), 'del_mes' => 0] + $n;
+    if ($n['dia'] !== date('Y-m-d')) $n = ['dia' => date('Y-m-d'), 'sal' => bin2hex(random_bytes(16)), 'del_dia' => 0, 'visitas' => []] + $n;
 
     $ip = $_SERVER['REMOTE_ADDR'] ?? '';
     // Behind the hosting's own proxy the visitor's address comes in a header.
@@ -81,22 +93,26 @@ function contar(array $c, int $suma): array
     // One home has many IPv6 addresses: the first half says which home.
     $bytes = @inet_pton($ip) ?: $ip;
     if (strlen($bytes) === 16) $bytes = substr($bytes, 0, 8);
-    $quien = substr(hash_hmac('sha256', $bytes, $hoy['sal']), 0, 16);
+    $quien = substr(hash_hmac('sha256', $bytes, $n['sal']), 0, 16);
 
-    $suyas = $hoy['visitas'][$quien] ?? 0;
-    $dentro = $suma <= 0 || ($suyas < $c['por_visita'] && $hoy['total'] < $c['por_dia']);
+    [$suyas, $intentos] = $n['visitas'][$quien] ?? [0, 0];
+    $quedan = function () use ($c, &$n, &$suyas, &$intentos): int {
+        return max(0, min($c['por_visita'] - $suyas, 2 * $c['por_visita'] - $intentos, $c['por_dia'] - $n['del_dia'], $c['por_mes'] - $n['del_mes']));
+    };
+    $dentro = $suma <= 0 || $quedan() > 0;
     if ($suma !== 0 && $dentro) {
-        $suyas = $hoy['visitas'][$quien] = max(0, $suyas + $suma);
-        $hoy['total'] = max(0, $hoy['total'] + $suma);
+        $suyas = max(0, $suyas + $suma);
+        // A failed answer may have been paid for too: the visitor gets the question back, the day and the month do not.
+        if ($suma > 0) { $intentos++; $n['del_dia']++; $n['del_mes']++; }
+        $n['visitas'][$quien] = [$suyas, $intentos];
+        $nuevo = json_encode($n);
         rewind($f);
-        ftruncate($f, 0);
-        fwrite($f, json_encode($hoy));
-        fflush($f);
+        if (@fwrite($f, $nuevo) !== strlen($nuevo) || !ftruncate($f, strlen($nuevo)) || !fflush($f)) return $cerrado;
     }
     flock($f, LOCK_UN);
     fclose($f);
-    $quedan = max(0, min($c['por_visita'] - $suyas, $c['por_dia'] - $hoy['total']));
-    return ['quedan' => $quedan, 'tope' => $c['por_visita'], 'dentro' => $dentro, ...($quedan ? [] : ['motivo' => $suyas >= $c['por_visita'] ? 'agotado' : 'sin-ia'])];
+    $suyo = $suyas >= $c['por_visita'] || $intentos >= 2 * $c['por_visita'];
+    return ['quedan' => $quedan(), 'tope' => $c['por_visita'], 'dentro' => $dentro, ...($quedan() ? [] : ['motivo' => $suyo ? 'agotado' : 'sin-ia'])];
 }
 
 /** Sends the conversation to the model (many servers stop a page after 30 seconds, hence the extra time). Returns its text, or null when there is no usable answer. */
@@ -149,14 +165,16 @@ function separar(string $dicho): array
 $fichero = dirname(__DIR__) . '/ona-llave.php';
 $suyo = @is_file($fichero) ? (include $fichero) : null;
 if (!is_array($suyo) || empty($suyo['clave'])) responder(['quedan' => 0, 'motivo' => 'sin-ia']);
-$c = $suyo + ['modelo' => 'claude-haiku-5-5', 'url' => 'https://api.anthropic.com/v1/messages', 'por_visita' => 5, 'por_dia' => 150, 'espera' => 20, 'estado' => dirname(__DIR__) . '/ona-estado'];
+$c = $suyo + ['modelo' => 'claude-haiku-5-5', 'url' => 'https://api.anthropic.com/v1/messages', 'por_visita' => 5, 'por_dia' => 150, 'por_mes' => 1500, 'espera' => 20, 'estado' => dirname(__DIR__) . '/ona-estado'];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') { $n = contar($c, 0); unset($n['dentro']); responder($n); }
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') responder(['error' => 'method'], 405);
-// Only this site's own page. A JSON body cannot come from another one without asking first, and nothing here says yes.
-if (!in_array($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin', ['same-origin', 'none'], true) || !str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) responder(['error' => 'origin'], 403);
+// Only this site's own page: a browser always says where a question comes from. A program can lie about it, and then the counts stop it.
+$desde = preg_replace('#^https?://#', '', $_SERVER['HTTP_ORIGIN'] ?? '');
+if ($desde === '' || $desde !== ($_SERVER['HTTP_HOST'] ?? '') || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin' || !str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) responder(['error' => 'origin'], 403);
 
-$pide = json_decode((string) file_get_contents('php://input', false, null, 0, 12000), true);
+// What is read is also what is paid for: no more than a question and the two before it take.
+$pide = json_decode((string) file_get_contents('php://input', false, null, 0, MUCHO), true);
 $pregunta = is_string($pide['pregunta'] ?? null) ? trim($pide['pregunta']) : '';
 if ($pregunta === '' || (@iconv_strlen($pregunta, 'UTF-8') ?: LARGO + 1) > LARGO) responder(['error' => 'question'], 400);
 
@@ -173,7 +191,7 @@ $n = contar($c, 1);
 if (empty($n['dentro'])) responder(['quedan' => 0, 'motivo' => $n['motivo'] ?? 'sin-ia']);
 $dicho = preguntar($c, $mensajes);
 if ($dicho === null) {
-    // A failure of ours is not a question of theirs.
+    // A failure of ours is not a question of theirs, up to a point.
     $n = contar($c, -1);
     responder(['quedan' => $n['quedan'], 'motivo' => 'fallo'], 503);
 }

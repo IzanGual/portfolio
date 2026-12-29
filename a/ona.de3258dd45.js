@@ -2,7 +2,7 @@
 // connection, a search that takes you to the right part. The conversation lives only in this tab.
 import { crear } from '/a/buscar.d250c88e07.js';
 
-const DATOS = {"es":"/a/ona-es.b2ef96dc0f.json","en":"/a/ona-en.f61f513e55.json"};
+const DATOS = {"es":"/a/ona-es.fcbdcfec15.json","en":"/a/ona-en.015c25b702.json"};
 const lang = document.documentElement.lang === 'en' ? 'en' : 'es';
 const { t, dibujo, partes } = await (await fetch(DATOS[lang])).json();
 const buscar = crear(partes);
@@ -92,7 +92,7 @@ async function preguntar(texto) {
   charla.scrollTop = charla.scrollHeight;
   const reloj = setTimeout(() => { espera.firstElementChild.textContent = t.lento; }, 8000);
   // The last two questions she answered, to understand «and that one?».
-  const antes = dichos.flatMap((d, i) => (d.ia && dichos[i - 1]?.de === 'tu' ? [{ pregunta: dichos[i - 1].texto, respuesta: d.texto }] : [])).slice(-2);
+  const antes = dichos.flatMap((d, i) => (d.ia && dichos[i - 1]?.de === 'tu' ? [{ pregunta: dichos[i - 1].texto, respuesta: d.texto.slice(0, 500) }] : [])).slice(-2);
   let r;
   try { r = await servidor({ pregunta, antes }); } catch { r = { motivo: 'fallo' }; }
   clearTimeout(reloj);
