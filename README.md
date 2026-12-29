@@ -40,13 +40,33 @@ Debajo van los apartados: **Qué problema resuelve** y **Qué hago yo** son obli
 
 El repositorio es público: lo que se escribe aquí lo puede leer cualquiera, también las fichas con `publicar: no`.
 
+## Poner al día la experiencia y el CV
+
+Todo sale de un texto, [`contenido/cv.md`](contenido/cv.md): la experiencia y los estudios de la web, el CV en PDF y lo que Ona sabe de ellos.
+
+1. Desde el teléfono o el ordenador, abre **[mi CV](https://github.com/IzanGual/portfolio/edit/main/contenido/cv.md)**.
+2. Cambia lo que toque. Para un trabajo nuevo, copia un bloque desde su `##` y ponlo el primero:
+
+```
+## Desarrollador de aplicaciones
+donde: Nombre de la empresa
+cuando: Desde octubre de 2026
+
+Qué haces allí, en una o dos frases.
+```
+
+3. Pulsa **Commit changes**.
+
+La línea `publicar`, arriba del todo, enciende (`sí`) o apaga (`no`) el botón del CV. Apagado, el PDF no está en la web. Para verlo antes de encenderlo: `npm run todo` lo deja en `borradores/cv`, que no se sube.
+
+El inglés va en [`contenido/cv.en.md`](contenido/cv.en.md). Las fechas se traducen solas, y lo que falte allí sale en español y se apunta en [Proyectos por completar](https://github.com/IzanGual/portfolio/issues). El PDF ocupa siempre una página: si hay un poco de más, encoge la letra; si hay demasiado, avisa y se queda la versión anterior.
+
 ## Cambiar otra cosa
 
 | Quiero… | Dónde |
 |---|---|
 | Cambiar un proyecto | Su ficha, en [`contenido/proyectos`](contenido/proyectos) |
-| Cambiar la portada, la experiencia, los estudios o el contacto | `contenido/sitio.mjs` |
-| Cambiar el CV | Nada: sale en PDF, en español e inglés, de esos mismos textos y de los proyectos que están en marcha. Si no cabe en una página, avisa |
+| Cambiar la portada, «Cómo trabajo», «Sobre mí» o el contacto | `contenido/sitio.mjs` |
 | Poner o quitar el WhatsApp | `telefono`, en `contenido/sitio.mjs`. Sale en Contacto, en Ona y en el CV |
 | Cambiar lo que Ona puede decir | [`contenido/ona.md`](contenido/ona.md) |
 | Tocar el diseño | `src/estilos.css` y `src/plantilla.mjs`, con [la dirección de diseño](DISENO.md) delante |
@@ -63,7 +83,19 @@ Contesta sobre Izan y sus proyectos con lo que ya dice esta web, y debajo enseñ
 <?php return ['clave' => 'la llave'];
 ```
 
-Ahí también se pueden cambiar `por_visita` (5), `por_dia` (150 entre todas), `modelo` y `url`. Sin ese fichero, Ona solo busca.
+Ahí también se pueden cambiar `por_visita` (5), `por_dia` (150 entre todas), `por_mes` (1500), `modelo` y `url`. Sin ese fichero, Ona solo busca.
+
+**Es una puerta abierta que gasta dinero, y por eso cierra ante la duda.** Los límites se cuentan en el servidor, así que recargar la página o borrar sus datos no da más preguntas:
+
+| Freno | Qué para |
+|---|---|
+| 5 preguntas al día por conexión a internet | A una persona que insiste, aunque cambie de navegador |
+| 10 intentos al día por conexión, fallen o no | A quien provoca fallos para no gastar sus preguntas |
+| 150 al día y 1500 al mes entre todas | Un ataque desde muchas conexiones a la vez |
+| Tamaño de lo que se pregunta y de lo que se contesta | Preguntas enormes o respuestas sin fin |
+| El tope de gasto de la propia llave | Todo lo demás |
+
+Si la cuenta no se puede leer o guardar, no se llama a la IA. `npm run comprobar` calcula lo que costaría el peor mes y falla si pasa de 4 $. Cuando salta un freno, la web sigue igual y Ona busca sin gastar.
 
 ## Cómo se actualiza
 

@@ -5,6 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync,
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { persona, textos } from '../contenido/sitio.mjs';
+import { curriculo } from '../src/curriculo.mjs';
 import { CONTENIDO, imagenesDe, proyectos } from '../src/fichas.mjs';
 import { pieza, marca, repartir } from '../src/motivos.mjs';
 import { cv, porFrases } from '../src/plantilla.mjs';
@@ -117,16 +118,25 @@ try {
   for (const f of readdirSync(join(PUBLICO, 'og'))) if (!tarjetas.has(f.slice(0, -4))) rmSync(join(PUBLICO, 'og', f));
 
   // ---------------------------------------------------------------- The CV
+  // While it is switched off it never reaches `publico`: it stays on this computer, as a draft to look at.
+  if (!curriculo.publicar) rmSync(join(PUBLICO, 'cv'), { recursive: true, force: true });
   for (const lang of ['es', 'en']) {
     const html = cv(lang, fuente);
-    const ruta = textos[lang].cv.fichero.slice(1);
+    const ruta = `${curriculo.publicar ? '' : '../borradores/'}${textos[lang].cv.fichero.slice(1)}`;
     if (!toca(ruta, html)) continue;
     const p = await pagina({ ancho: 1200, alto: 630, escala: 1 });
     poner.set(`/__cv/${lang}`, html);
     await p.ir(`${sitio.url}/__cv/${lang}`, 0);
     await p.valor('document.fonts.ready.then(()=>1)');
-    const pdf = await p.pdf();
-    if (pdf.toString('latin1').match(/\/Type \/Page\b/g).length !== 1) throw new Error(`${ruta} does not fit on one page: shorten its texts`);
+    // One page always: when there is a little too much to say, the letters shrink.
+    const medidas = [1, 0.96, 0.92, 0.88, 0.84];
+    let pdf;
+    for (const m of medidas) {
+      await p.valor(`document.body.style.cssText = 'zoom:${m};width:calc(210mm / ${m})'`);
+      const suyo = await p.pdf();
+      if (suyo.toString('latin1').match(/\/Type \/Page\b/g).length === 1) { pdf = suyo; if (m < 1) console.log(`${ruta}: letters at ${m * 100} % to fit on one page`); break; }
+    }
+    if (!pdf) throw new Error(`${ruta} does not fit on one page: shorten contenido/cv.md`);
     guardar(ruta, pdf);
     hechas++;
   }

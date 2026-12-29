@@ -1,6 +1,7 @@
 // Opens every page the way people will (small phone, phone, tablet, computer; light and dark) and
 // fails on anything that should not reach them. `npm run comprobar -- https://izangual.de` checks a published site.
-import { textos } from '../contenido/sitio.mjs';
+import { persona, textos } from '../contenido/sitio.mjs';
+import { curriculo } from '../src/curriculo.mjs';
 import { proyectos } from '../src/fichas.mjs';
 import { urlProyecto } from '../src/plantilla.mjs';
 import { abrirNavegador, esperar } from './navegador.mjs';
@@ -79,9 +80,10 @@ const preguntarle = async (p, texto) => {
 const ultimo = (p, que = 'e.innerText') => p.valor(`((e)=>${que})([...document.querySelectorAll('.turno--ona')].at(-1))`);
 
 async function mirarOna() {
-  // The CVs: there, PDFs, and one page long.
+  // The CVs: there, PDFs, and one page long. While they are switched off, nobody can get them.
   for (const l of ['es', 'en']) {
     const r = await fetch(sitio.url + textos[l].cv.fichero);
+    if (!curriculo.publicar) { if (r.status !== 404) falla('cv', `${l} can be downloaded, and it is switched off`); continue; }
     const pdf = Buffer.from(await r.arrayBuffer()).toString('latin1');
     if (r.status !== 200 || !r.headers.get('content-type')?.includes('pdf') || !pdf.startsWith('%PDF')) falla('cv', `${l} is not there`);
     else if (pdf.match(/\/Type \/Page\b/g).length !== 1) falla('cv', `${l} takes more than one page`);
@@ -103,7 +105,7 @@ async function mirarOna() {
     if (!(await p.valor('document.querySelector(".turno").innerText')).startsWith(textos[l].ona.holaSinIa.slice(0, 20))) falla(donde, 'does not say that she cannot talk now');
     for (const m of await p.valor(`(${examen})()`)) falla(donde, m);
     await preguntarle(p, l === 'es' ? 'pasame su curiculum' : 'his resume please');
-    if (!(await ultimo(p, 'e.querySelector("a[download]")?.pathname'))?.endsWith('.pdf')) falla(donde, 'does not find the CV');
+    if (!(await ultimo(p, 'e.querySelector(".cosa")?.href'))?.endsWith(curriculo.publicar ? textos[l].cv.fichero : '#experiencia')) falla(donde, 'does not find the CV');
     await preguntarle(p, l === 'es' ? 'receta de paella' : 'paella recipe');
     if (!(await ultimo(p)).startsWith(textos[l].ona.nada.slice(0, 20))) falla(donde, 'does not say when she finds nothing');
     for (const m of await p.valor(`(${examen})()`)) falla(donde, m);
@@ -207,6 +209,12 @@ try {
     if (c.alternas.length !== (enDos ? 3 : 2)) falla(ruta, 'missing language alternates');
     if (!c.datos.length) falla(ruta, 'no structured data');
     if (c.lang !== (ruta.startsWith('/en/') ? 'en' : 'es')) falla(ruta, `lang ${c.lang}`);
+    if (ruta !== '/' && ruta !== '/en/') continue;
+    // His number, and the CV either to download or switched off, never something in between.
+    const whatsapp = c.enlaces.filter((u) => u.startsWith('https://wa.me/')).map((u) => new URL(u).pathname.slice(1));
+    if (whatsapp.join() !== (persona.telefono ?? '').replace(/[^0-9]/g, '')) falla(ruta, `WhatsApp goes to «${whatsapp}»`);
+    const [bajar, apagados, sueltos] = await p.valor(`['a[download]', '[aria-disabled="true"]', '[aria-disabled="true"][href], a:not([href]):not([aria-disabled])'].map((q) => document.querySelectorAll(q).length)`);
+    if (sueltos || (curriculo.publicar ? !bajar || apagados : bajar || !apagados)) falla(ruta, `CV: ${bajar} to download, ${apagados} switched off, ${sueltos} halfway`);
   }
   const dentro = new Set([...vistas.values()].flatMap((c) => [...c.enlaces.filter((u) => u.startsWith(sitio.url)), c.og.replace(dominio, sitio.url)]));
   for (const f of ['/sitemap.xml', '/robots.txt', '/llms.txt', '/llms-full.txt', '/favicon.ico', '/sw.js']) dentro.add(sitio.url + f);
