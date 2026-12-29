@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { llms } from './plantilla.mjs';
 
 const hayPhp = spawnSync('php', ['-v']).status === 0;
 const opciones = { skip: !hayPhp && 'PHP is not installed' };
@@ -26,7 +27,7 @@ const conLlave = (mas = {}) => {
   writeFileSync(llave, `<?php return json_decode('${JSON.stringify(c)}', true);`);
 };
 const preguntar = async (cuerpo, cabeceras = {}) => {
-  const r = await fetch(`${url}/ona.php`, { method: 'POST', headers: { 'content-type': 'application/json', ...cabeceras }, body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo) });
+  const r = await fetch(`${url}/ona.php`, { method: 'POST', headers: { 'content-type': 'application/json', origin: url, ...cabeceras }, body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo) });
   return { codigo: r.status, ...await r.json() };
 };
 const cuantas = async () => (await fetch(`${url}/ona.php`)).json();
@@ -99,10 +100,10 @@ test('the whole day has a limit too', opciones, async () => {
 test('the count starts again each day, and keeps no address', opciones, async () => {
   conLlave();
   await preguntar({ pregunta: 'hola' });
-  const f = join(estado, 'hoy.json');
+  const f = join(estado, 'cuenta.json');
   const hoy = JSON.parse(readFileSync(f, 'utf8'));
   assert.ok(!JSON.stringify(hoy).includes('127.0.0.1') && !JSON.stringify(hoy).includes('hola'));
-  writeFileSync(f, JSON.stringify({ ...hoy, dia: '2020-01-01', total: 150 }));
+  writeFileSync(f, JSON.stringify({ ...hoy, dia: '2020-01-01', del_dia: 150 }));
   assert.equal((await cuantas()).quedan, 5);
 });
 
@@ -115,8 +116,54 @@ test('a failure of the model does not cost a question', opciones, async () => {
   assert.equal((await cuantas()).quedan, 5);
 });
 
+test('failing on purpose does not open the tap: what was sent is spent', opciones, async () => {
+  conLlave();
+  dice = { estado: 200, cuerpo: { stop_reason: 'max_tokens', content: [{ type: 'thinking', thinking: '' }] } };
+  const r = await Promise.all(Array.from({ length: 14 }, () => preguntar({ pregunta: 'piensa sin parar' })));
+  assert.equal(recibido.length, 10);
+  assert.equal(r.filter((x) => x.motivo === 'agotado').length, 4);
+  conLlave({ por_dia: 3 });
+  dice = { estado: 529, cuerpo: {} };
+  for (let i = 0; i < 5; i++) await preguntar({ pregunta: 'hola' });
+  assert.equal(recibido.length, 3);
+});
+
+test('the month has a limit that a new day does not lift, and a new month does', opciones, async () => {
+  conLlave({ por_mes: 2 });
+  for (let i = 0; i < 3; i++) await preguntar({ pregunta: 'hola' });
+  assert.equal(recibido.length, 2);
+  const f = join(estado, 'cuenta.json');
+  const n = JSON.parse(readFileSync(f, 'utf8'));
+  writeFileSync(f, JSON.stringify({ ...n, dia: '2020-01-01' }));
+  assert.deepEqual(await preguntar({ pregunta: 'hola' }), { codigo: 200, quedan: 0, motivo: 'sin-ia' });
+  writeFileSync(f, JSON.stringify({ ...n, dia: '2020-01-01', mes: '2020-01' }));
+  assert.equal((await preguntar({ pregunta: 'hola' })).quedan, 1);
+});
+
+test('with a count it cannot read, she does not spend', opciones, async () => {
+  conLlave();
+  mkdirSync(estado, { recursive: true });
+  writeFileSync(join(estado, 'cuenta.json'), '{"dia":"20');
+  assert.deepEqual(await preguntar({ pregunta: 'hola' }), { codigo: 200, quedan: 0, motivo: 'sin-ia' });
+  assert.equal(recibido.length, 0);
+});
+
+test('the worst month costs less than the 4 $ he said yes to', () => {
+  const php = readFileSync(new URL('./ona.php', import.meta.url), 'utf8');
+  const numero = (r) => Number(php.match(r)[1]);
+  const porMes = numero(/'por_mes' => (\d+)/);
+  // Claude Haiku 5.5, dollars per million tokens: 0.10 in (0.125 the first time, to remember it), 0.50 out.
+  // Her instructions and data, at 3 bytes per token; a visitor's text, at the worst: one token per byte.
+  const suyo = Buffer.byteLength(readFileSync(new URL('../contenido/ona.md', import.meta.url), 'utf8') + llms(true)) / 3;
+  const pregunta = (suyo * 0.125 + numero(/MUCHO = (\d+)/) * 0.1 + numero(/'max_tokens' => (\d+)/) * 0.5) / 1e6;
+  assert.ok(pregunta * porMes < 4, `${(pregunta * porMes).toFixed(2)} $`);
+});
+
 test('what is not a question from this page is turned away for free', opciones, async () => {
   conLlave();
+  assert.equal((await preguntar({ pregunta: 'hola' }, { origin: 'https://otra.example' })).codigo, 403);
+  assert.equal((await preguntar({ pregunta: 'hola' }, { origin: '' })).codigo, 403);
+  assert.equal((await preguntar({ pregunta: 'hola', antes: [{ pregunta: 'x', respuesta: 'y'.repeat(7000) }] })).codigo, 400);
   assert.equal((await preguntar({ pregunta: 'hola' }, { 'sec-fetch-site': 'cross-site' })).codigo, 403);
   assert.equal((await preguntar('pregunta=hola', { 'content-type': 'text/plain' })).codigo, 403);
   for (const mala of ['', '   ', 'a'.repeat(301), 5, ['x'], null]) assert.equal((await preguntar({ pregunta: mala })).codigo, 400);

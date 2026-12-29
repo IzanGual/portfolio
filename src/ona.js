@@ -92,7 +92,7 @@ async function preguntar(texto) {
   charla.scrollTop = charla.scrollHeight;
   const reloj = setTimeout(() => { espera.firstElementChild.textContent = t.lento; }, 8000);
   // The last two questions she answered, to understand «and that one?».
-  const antes = dichos.flatMap((d, i) => (d.ia && dichos[i - 1]?.de === 'tu' ? [{ pregunta: dichos[i - 1].texto, respuesta: d.texto }] : [])).slice(-2);
+  const antes = dichos.flatMap((d, i) => (d.ia && dichos[i - 1]?.de === 'tu' ? [{ pregunta: dichos[i - 1].texto, respuesta: d.texto.slice(0, 500) }] : [])).slice(-2);
   let r;
   try { r = await servidor({ pregunta, antes }); } catch { r = { motivo: 'fallo' }; }
   clearTimeout(reloj);

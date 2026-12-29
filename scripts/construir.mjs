@@ -5,6 +5,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOMINIO, ACTUALIZADO, persona, textos } from '../contenido/sitio.mjs';
+import { curriculo } from '../src/curriculo.mjs';
 import { pendientes, proyectos } from '../src/fichas.mjs';
 import { fondo, marca, pieza } from '../src/motivos.mjs';
 import { casa, guionCabeza, llms, paraOna, proyecto, suelta, urlProyecto } from '../src/plantilla.mjs';
@@ -27,7 +28,7 @@ const conHuella = (carpeta, nombre, contenido) => {
 
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST);
-for (const c of ['og', 'iconos', 'cv']) if (existsSync(de('publico', c))) cpSync(de('publico', c), join(DIST, c), { recursive: true });
+for (const c of ['og', 'iconos', ...(curriculo.publicar ? ['cv'] : [])]) if (existsSync(de('publico', c))) cpSync(de('publico', c), join(DIST, c), { recursive: true });
 if (existsSync(de('publico/favicon.ico'))) cpSync(de('publico/favicon.ico'), join(DIST, 'favicon.ico'));
 poner('iconos/marca.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${marca}</svg>`);
 
@@ -133,6 +134,7 @@ const todo = readdirSync(DIST, { recursive: true, withFileTypes: true }).filter(
 const version = huella(todo.map((f) => huella(readFileSync(f))).join());
 poner('sw.js', readFileSync(de('src/sw.js'), 'utf8').replace('__VERSION__', version).replace('__PRIMERO__', JSON.stringify(primero)));
 
+for (const a of curriculo.avisos) console.log(`note contenido/cv.md: ${a}`);
 const peso = (ruta) => (readFileSync(join(DIST, ruta)).length / 1024).toFixed(1);
 for (const p of pendientes) console.log(`${p.falta.length ? 'NOT PUBLISHED' : 'note'} ${p.de}: ${[...(p.falta.length ? [`le falta ${p.falta.join(', ')}`] : []), ...p.avisos].join('; ')}`);
 console.log(`${proyectos.length} projects, ${paginas.length} pages, version ${version}. Home ${peso('index.html')} KB, styles ${peso(estilos)} KB, script ${peso(guion)} KB.`);

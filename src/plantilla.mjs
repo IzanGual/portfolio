@@ -1,5 +1,6 @@
 // The pages. Plain functions that return HTML: nothing here runs in the browser.
 import { DOMINIO, persona, textos } from '../contenido/sitio.mjs';
+import { curriculo } from './curriculo.mjs';
 import { proyectos } from './fichas.mjs';
 import { pieza, dibujo, fondo, marca, colores, repartir } from './motivos.mjs';
 
@@ -74,7 +75,11 @@ ${faltan ? crudas(faltan) : ''}</ul>`;
 
 const cifras = (telefono) => telefono.replace(/\D/g, '');
 export const urlWhatsapp = (lang) => `https://wa.me/${cifras(persona.telefono)}?text=${encodeURIComponent(textos[lang].saludo)}`;
-const botonCv = (lang, clase = 'boton boton--linea') => `<a class="${clase}" href="${textos[lang].cv.fichero}" download>${svg('bajar')}${textos[lang].cv.boton}</a>`;
+// While there is nothing to download it stays in its place, switched off: a link that leads nowhere, and says so.
+const botonCv = (lang, clase = 'boton boton--linea') => (curriculo.publicar
+  ? `<a class="${clase}" href="${textos[lang].cv.fichero}" download>${svg('bajar')}${textos[lang].cv.boton}</a>`
+  : `<a class="boton boton--espera" role="link" aria-disabled="true">${textos[lang].cv.pronto}</a>`);
+const enSuIdioma = (e) => (e.lang ? ` lang="${e.lang}"` : '');
 const paraEscribir = (lang) => {
   const t = textos[lang];
   return [
@@ -86,12 +91,14 @@ const ID_PERSONA = `${DOMINIO}/#izan`;
 
 function datosPersona(lang, activo) {
   const t = textos[lang];
+  const { puesto, experiencia } = curriculo[lang];
+  const hoy = experiencia.find((e) => e.sigue);
   return {
     '@type': 'Person', '@id': ID_PERSONA, name: persona.nombre, alternateName: persona.nombreCompleto,
-    url: `${DOMINIO}/`, image: `${DOMINIO}${activo.foto}`, jobTitle: t.cv.puesto,
+    url: `${DOMINIO}/`, image: `${DOMINIO}${activo.foto}`, jobTitle: puesto,
     description: t.entrada, homeLocation: { '@type': 'Place', name: 'Castellón, España' },
     knowsLanguage: ['es', 'ca-valencia', 'en'], knowsAbout: t.con[0][1],
-    worksFor: { '@type': 'Organization', name: t.experiencia[0].donde }, hasOccupation: { '@type': 'Occupation', name: t.experiencia[0].puesto },
+    ...(hoy && { worksFor: { '@type': 'Organization', name: hoy.donde }, hasOccupation: { '@type': 'Occupation', name: hoy.titulo } }),
     alumniOf: ['IES El Caminàs', 'IES Vall d’Alba'].map((name) => ({ '@type': 'EducationalOrganization', name })),
     sameAs: [persona.github, persona.linkedin], ...(persona.correo && { email: `mailto:${persona.correo}` }), ...(persona.telefono && { telephone: persona.telefono }),
   };
@@ -211,6 +218,7 @@ ${barra ?? ''}
 
 export function casa(lang, activo) {
   const t = textos[lang];
+  const suyo = curriculo[lang];
   const cuerpo = `<section class="portada" id="proyectos">
 <div class="intro">
 <h1>${porFrases(t.h1)}</h1>
@@ -236,12 +244,12 @@ ${muro(proyectos, lang)}
 <p class="acciones">${botonCv(lang, 'boton')}</p>
 </div>
 <ol class="empleos" role="list">
-${t.experiencia.map((e) => `<li><span class="cuando">${e.cuando}</span><div><h3>${esc(e.puesto).replace(/full-stack/i, '<span class="junto">$&</span>')}</h3><p class="donde">${esc(e.donde)}${e.sigue ? `<span class="estado estado--marcha">${t.ahora}</span>` : ''}</p><p>${esc(e.texto)}</p></div></li>`).join('\n')}
+${suyo.experiencia.map((e) => `<li><span class="cuando">${esc(e.cuando)}</span><div${enSuIdioma(e)}><h3>${esc(e.titulo).replace(/full-stack/i, '<span class="junto">$&</span>')}</h3><p class="donde">${esc(e.donde)}${e.sigue ? `<span class="estado estado--marcha">${t.ahora}</span>` : ''}</p><p>${esc(e.texto)}</p></div></li>`).join('\n')}
 </ol>
 <div class="estudios" id="estudios">
 <h3>${t.estudiosTitulo}</h3>
 <ol role="list">
-${t.estudios.map(([a, b, c]) => `<li><span class="cuando">${a}</span><div><strong>${esc(b)}</strong><p>${esc(c)}</p></div></li>`).join('\n')}
+${suyo.estudios.map((e) => `<li><span class="cuando">${esc(e.cuando)}</span><div${enSuIdioma(e)}><strong>${esc(e.titulo)}</strong><p>${esc(`${e.donde}. ${e.texto}`)}</p></div></li>`).join('\n')}
 </ol>
 </div>
 </section>
@@ -257,7 +265,7 @@ ${t.trabajo.map(([a, b], i) => `<li><svg viewBox="0 0 100 100" aria-hidden="true
 <h2 id="t-sobre">${t.sobreTitulo}</h2>
 <img src="${activo.foto}" width="200" height="200" alt="${esc(t.fotoAlt)}" loading="lazy" decoding="async">
 ${t.sobre.map((x) => `<p>${esc(x)}</p>`).join('\n')}
-<p>${esc(t.idiomas)}</p>
+<p>${esc(suyo.idiomas)}</p>
 </div>
 <div class="con" id="con">
 <h3>${t.conTitulo}</h3>
@@ -268,7 +276,7 @@ ${t.con.map(([a, l]) => `<h4>${a}</h4>\n<ul class="fichas" role="list">${l.map((
 <div>
 <h2 id="t-contacto">${t.contactoTitulo}</h2>
 <p>${esc(t.contacto)}</p>
-<p class="acciones">${paraEscribir(lang)}${botonCv(lang)}</p>
+<p class="acciones">${paraEscribir(lang)}${curriculo.publicar ? botonCv(lang) : ''}</p>
 ${persona.telefono ? `<p class="llamar"><a href="tel:+${cifras(persona.telefono)}">${persona.telefono}</a></p>` : ''}
 </div>
 </section>`;
@@ -370,19 +378,20 @@ const CLAVES = {
 
 export function paraOna(lang, activo) {
   const t = textos[lang];
+  const { experiencia, estudios, idiomas } = curriculo[lang];
   const o = t.ona;
   const a = (id) => `${t.inicio}#${id}`;
   const cosa = (url, dibujo_, titulo, texto_, mas = '', atributos = '') => `<a class="cosa" href="${url}"${atributos}>${dibujo_}<span><strong>${esc(titulo)}</strong><span>${esc(texto_)}</span>${mas}</span></a>`;
   const lista = (filas, id, boton) => `<div class="cosa cosa--lista"><ul role="list">${filas.map(([x, y]) => `<li><strong>${esc(x)}</strong><span>${esc(y)}</span></li>`).join('')}</ul><a class="boton boton--linea" href="${a(id)}">${boton}</a></div>`;
   const partes = [
     { id: 'proyectos', nombre: t.proyectosTitulo, texto: '', html: `<div class="cosa cosa--lista"><div class="murito" aria-hidden="true">${proyectos.slice(0, 12).map((p) => `<span class="dibujo">${pieza(p.slug)}</span>`).join('')}</div><a class="boton boton--linea" href="${a('proyectos')}">${o.verProyectos.replace('#', proyectos.length)}</a></div>` },
-    { id: 'experiencia', nombre: t.experienciaTitulo, texto: t.experiencia.map((e) => `${e.puesto} ${e.donde} ${e.texto}`).join(' '), html: lista(t.experiencia.filter((e) => !e.otro).slice(0, 3).map((e) => [e.puesto, `${e.donde}. ${e.cuando}`]), 'experiencia', o.verExperiencia) },
-    { id: 'estudios', nombre: t.estudiosTitulo, texto: t.estudios.flat().join(' '), html: lista(t.estudios.filter((_, i) => i !== 1).map(([x, y]) => [y, x]), 'estudios', o.verEstudios) },
-    { id: 'cv', nombre: t.cv.titulo, texto: '', html: cosa(t.cv.fichero, svg('bajar'), ...o.cv, '', ' download') },
+    { id: 'experiencia', nombre: t.experienciaTitulo, texto: experiencia.map((e) => `${e.titulo} ${e.donde} ${e.texto}`).join(' '), html: lista(experiencia.filter((e) => !e.otro).slice(0, 3).map((e) => [e.titulo, `${e.donde}. ${e.cuando}`]), 'experiencia', o.verExperiencia) },
+    { id: 'estudios', nombre: t.estudiosTitulo, texto: estudios.map((e) => `${e.titulo} ${e.donde} ${e.texto}`).join(' '), html: lista(estudios.slice(0, 3).map((e) => [e.titulo, e.cuando]), 'estudios', o.verEstudios) },
+    { id: 'cv', nombre: t.cv.titulo, texto: '', html: curriculo.publicar ? cosa(t.cv.fichero, svg('bajar'), ...o.cv, '', ' download') : cosa(a('experiencia'), svg('experiencia'), ...o.cvPronto) },
     { id: 'contacto', nombre: t.contactoTitulo, texto: '', html: `<div class="cosa cosa--lista"><strong>${o.contacto}</strong><p class="acciones">${paraEscribir(lang)}</p></div>` },
     { id: 'trabajo', nombre: '', texto: t.trabajo.flat().join(' '), html: cosa(a('trabajo'), `<span class="dibujo"><svg viewBox="0 0 100 100" aria-hidden="true">${reglas[0]}</svg></span>`, ...o.trabajo) },
     { id: 'con', nombre: '', mas: t.con.flatMap(([, l]) => l).join(' '), texto: '', html: `<div class="cosa cosa--lista"><ul class="fichas" role="list">${t.con[0][1].slice(0, 8).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><a class="boton boton--linea" href="${a('con')}">${o.con}</a></div>` },
-    { id: 'sobre', nombre: '', texto: `${t.sobre.join(' ')} ${t.idiomas}`, html: cosa(a('sobre'), `<img src="${activo.foto}" width="64" height="64" alt="">`, ...o.sobre) },
+    { id: 'sobre', nombre: '', texto: `${t.sobre.join(' ')} ${idiomas}`, html: cosa(a('sobre'), `<img src="${activo.foto}" width="64" height="64" alt="">`, ...o.sobre) },
   ].map(({ mas = '', ...p }) => ({ ...p, claves: `${CLAVES[p.id]} ${mas}` }));
   return [...partes, ...proyectos.map((p) => {
     const x = texto(p, lang);
@@ -395,6 +404,7 @@ export function paraOna(lang, activo) {
 export function cv(lang, fuente) {
   const t = textos[lang];
   const c = t.cv;
+  const suyo = curriculo[lang];
   const datos = [[`${DOMINIO}${t.inicio}`, `izangual.de${lang === 'en' ? '/en' : ''}`], persona.telefono && [`tel:+${cifras(persona.telefono)}`, persona.telefono], persona.correo && [`mailto:${persona.correo}`, persona.correo], [persona.linkedin, 'linkedin.com/in/izan-gual-martinez'], [persona.github, 'github.com/IzanGual']].filter(Boolean);
   const fila = (cuando, titulo, donde, texto_ = '') => `<li><span class="cuando">${esc(cuando)}</span><div><h3>${esc(titulo)} <span>${esc(donde)}</span></h3>${texto_ && `<p>${esc(texto_)}</p>`}</div></li>`;
   const suelto = (que, html) => `<li><span class="cuando">${que}</span><p>${html}</p></li>`;
@@ -425,14 +435,14 @@ h3{font-size:9.7pt;font-weight:700;line-height:1.36}h3 span{font-weight:400;colo
 p{hyphens:manual}
 .final{margin-top:4.6mm;padding-top:2.6mm;border-top:.9mm solid ${colores.cobalto}}.final .cuando{color:inherit}
 </style></head><body>
-<div class="friso" aria-hidden="true">${Array.from({ length: 20 }, (_, i) => pieza(proyectos[i % proyectos.length].slug, i >= proyectos.length ? ` style="rotate:${(i % 4) * 90}deg"` : '')).join('')}</div>
+<div class="friso" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => pieza(proyectos[i % proyectos.length].slug, i >= proyectos.length ? ` style="rotate:${(i % 4) * 90}deg"` : '')).join('')}</div>
 <main>
-<header><div><h1>${persona.nombreCompleto}</h1><p class="puesto">${c.puesto}</p></div><ul><li>${c.lugar}</li>${datos.map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join('')}</ul></header>
-<p class="perfil">${esc(c.perfil)}</p>
-<section><h2>${t.experienciaTitulo}</h2><ul>${t.experiencia.map((e) => fila(e.cuando, e.puesto, e.donde, e.texto)).join('')}</ul></section>
+<header><div><h1>${persona.nombreCompleto}</h1><p class="puesto">${esc(suyo.puesto)}</p></div><ul><li>${esc(suyo.lugar)}</li>${datos.map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join('')}</ul></header>
+<p class="perfil">${esc(suyo.perfil)}</p>
+<section><h2>${t.experienciaTitulo}</h2><ul>${suyo.experiencia.map((e) => fila(e.cuando, e.titulo, e.donde, e.texto)).join('')}</ul></section>
 <section><h2>${c.proyectos}</h2><ul>${mios.map((p) => suelto(`${p.anio}, ${t.estados[p.estado].toLowerCase()}`, conNombre(p.nombre, texto(p, lang).descripcion))).join('')}${suelto('', esc(c.todos))}</ul></section>
-<section><h2>${t.estudiosTitulo}</h2><ul>${t.estudios.map(([x, y, z]) => fila(x, y, z)).join('')}</ul></section>
-<section class="final"><ul>${suelto(`<b>${c.con}</b>`, esc(c.tecnologias))}${suelto(`<b>${c.idiomas}</b>`, esc(t.idiomas))}${suelto(`<b>${c.otros}</b>`, esc(c.carne))}</ul></section>
+<section><h2>${t.estudiosTitulo}</h2><ul>${suyo.estudios.map((e) => fila(e.cuando, e.titulo, e.donde, e.texto)).join('')}</ul></section>
+<section class="final"><ul>${[['con', 'tecnologias'], ['idiomas', 'idiomas'], ['otros', 'otros']].filter(([, k]) => suyo[k]).map(([n, k]) => suelto(`<b>${c[n]}</b>`, esc(suyo[k]))).join('')}</ul></section>
 </main></body></html>`;
 }
 
@@ -440,6 +450,7 @@ p{hyphens:manual}
 
 export function llms(completo) {
   const t = textos.es;
+  const { experiencia, estudios, idiomas } = curriculo.es;
   const bloque = (p) => {
     const x = p.es;
     if (!completo) return `- [${p.nombre}](${DOMINIO}${urlProyecto(p, 'es')}): ${x.descripcion} Estado: ${t.estados[p.estado].toLowerCase()}.`;
@@ -453,16 +464,16 @@ export function llms(completo) {
   return `${[
     `# ${persona.nombre}`,
     `> ${t.descripcion}`,
-    `${t.entrada}\n\nNombre completo: ${persona.nombreCompleto}. LinkedIn: ${persona.linkedin}. GitHub: ${persona.github}.${persona.telefono ? ` WhatsApp: ${persona.telefono}.` : ''} CV: ${DOMINIO}${t.cv.fichero}`,
+    `${t.entrada}\n\nNombre completo: ${persona.nombreCompleto}. LinkedIn: ${persona.linkedin}. GitHub: ${persona.github}.${persona.telefono ? ` WhatsApp: ${persona.telefono}.` : ''} CV: ${curriculo.publicar ? `${DOMINIO}${t.cv.fichero}` : 'todavía no se puede descargar.'}`,
     ...(completo ? [
-      `## ${t.experienciaTitulo}`, t.experiencia.map((e) => `- ${e.cuando}: ${e.puesto}, ${e.donde}. ${e.texto}`).join('\n'),
-      `## ${t.estudiosTitulo}`, t.estudios.map(([a, b, c]) => `- ${a}: ${b}. ${c}`).join('\n'),
+      `## ${t.experienciaTitulo}`, experiencia.map((e) => `- ${e.cuando}: ${e.titulo}, ${e.donde}. ${e.texto}`).join('\n'),
+      `## ${t.estudiosTitulo}`, estudios.map((e) => `- ${e.cuando}: ${e.titulo}, ${e.donde}. ${e.texto}`).join('\n'),
       `## ${t.trabajoTitulo}`, t.trabajoEntrada, t.trabajo.map(([a, b]) => `- ${a}. ${b}`).join('\n'),
-      `## ${t.sobreTitulo}`, ...t.sobre, t.idiomas,
+      `## ${t.sobreTitulo}`, ...t.sobre, idiomas,
       `## ${t.conTitulo}`, t.con.map(([a, l]) => `- ${a}: ${l.join(', ')}.`).join('\n'),
       `# ${t.proyectosTitulo}`, ...proyectos.map(bloque),
     ] : [
-      `## ${t.experienciaTitulo}`, t.experiencia.map((e) => `- ${e.cuando}: ${e.puesto}, ${e.donde}.`).join('\n'),
+      `## ${t.experienciaTitulo}`, experiencia.map((e) => `- ${e.cuando}: ${e.titulo}, ${e.donde}.`).join('\n'),
       `## ${t.proyectosTitulo}`, proyectos.map(bloque).join('\n'),
       '## Más', `- [Todo el contenido en un solo texto](${DOMINIO}/llms-full.txt)\n- [English version](${DOMINIO}/en/): ${textos.en.descripcion}`,
     ]),

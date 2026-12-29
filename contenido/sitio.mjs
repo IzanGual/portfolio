@@ -1,4 +1,4 @@
-// Everything the site says that does not belong to one project. Spanish first, English next to it.
+// Everything the site says that does not belong to one project or to his career (that is in cv.md). Spanish first, English next to it.
 export const DOMINIO = 'https://izangual.de';
 // Date of the last change to the texts, for the sitemap.
 export const ACTUALIZADO = '2026-12-29';
@@ -11,7 +11,7 @@ export const persona = {
   // Set it to an address to add «Escríbeme» to the contact section and to the Person data.
   correo: null,
   // The number as people read it, with its country: '+34 600 000 000'. It adds the WhatsApp button, and the phone to the CV.
-  telefono: null,
+  telefono: '+34 622 766 237',
 };
 
 export const textos = {
@@ -32,25 +32,10 @@ export const textos = {
     otroIdioma: { corto: 'EN', largo: 'English version', lang: 'en' },
     experienciaTitulo: 'Experiencia',
     ahora: 'Ahora',
-    // The same as on LinkedIn. The one that has not ended goes first and has `sigue`; `otro` is for jobs outside the trade.
-    experiencia: [
-      { cuando: 'Desde octubre de 2026', sigue: true, puesto: 'Desarrollador de aplicaciones (IA y Big Data)', donde: 'Marina d’Or Construcciones', texto: 'Desarrollo de aplicaciones con inteligencia artificial y datos.' },
-      { cuando: 'Enero – octubre de 2026', puesto: 'Desarrollador de software', donde: 'NAYAR', texto: 'Una plataforma que analiza llamadas con IA, hecha con React, Go, PostgreSQL y MongoDB, y conectada al CRM y a la centralita: desde ponerla en marcha hasta la IA que valora cada llamada en tiempo real. También plataformas y automatizaciones internas.' },
-      { cuando: 'Enero de 2025 – enero de 2026', otro: true, puesto: 'Camarero, a tiempo parcial', donde: 'LLAES Hostelería', texto: 'Atención al cliente, a la vez que estudiaba y hacía las prácticas.' },
-      { cuando: 'Marzo – junio de 2025', puesto: 'Desarrollador full-stack, en prácticas', donde: 'IdealTech', texto: 'React y Tailwind a partir de diseños de Figma, y la parte del servidor con PHP, Laravel y MySQL, en una plataforma para startups e inversores y en un portal inmobiliario.' },
-      { cuando: 'Febrero – septiembre de 2023', puesto: 'Técnico informático', donde: 'MediaMarkt', texto: 'Diagnóstico y reparación de ordenadores y móviles, y atención al cliente.' },
-    ],
     estudiosTitulo: 'Estudios',
-    estudios: [
-      ['2025 – 2026', 'Inteligencia Artificial y Big Data', 'Curso de especialización, IES El Caminàs, Castellón.'],
-      ['2025', 'Transformación digital e IA para la empresa', 'Cámara de Comercio de Castellón. Automatizaciones con n8n y Make.'],
-      ['2023 – 2025', 'Desarrollo de Aplicaciones Web', 'Grado superior, IES Vall d’Alba. Nota media de 9,2 y un 10 en el proyecto final, ClassBridge.'],
-      ['2021 – 2023', 'Sistemas Microinformáticos y Redes', 'Grado medio, IES Vall d’Alba. Nota media de 8,9.'],
-    ],
     cv: {
-      boton: 'Descargar mi CV', fichero: '/cv/izan-gual-cv.pdf', titulo: 'Currículum', puesto: 'Desarrollador full-stack, IA y datos', lugar: 'Castellón, España',
-      perfil: 'Llevo un proyecto entero: la idea, las pantallas, el servidor y ponerlo en marcha. Uso la inteligencia artificial a diario, para construir más rápido y dentro de lo que construyo. Lo que me importa es que la gente acabe usándolo.',
-      proyectos: 'Proyectos propios', todos: 'Estos y los que están en pruebas, en izangual.de.', con: 'Tecnologías', tecnologias: 'TypeScript, React, Tailwind CSS, Node.js, Go, Python, PHP y Laravel, PostgreSQL, MySQL, MongoDB, Docker, GitHub Actions, modelos de lenguaje, n8n, Make, Power BI y Figma.', idiomas: 'Idiomas', otros: 'Otros', carne: 'Carné de conducir y vehículo propio.', telefono: 'Teléfono y WhatsApp',
+      boton: 'Descargar mi CV', pronto: 'Mi CV, muy pronto', fichero: '/cv/izan-gual-cv.pdf', titulo: 'Currículum',
+      proyectos: 'Proyectos propios', todos: 'Estos y los que están en pruebas, en izangual.de.', con: 'Tecnologías', idiomas: 'Idiomas', otros: 'Otros',
     },
     trabajoTitulo: 'Cómo trabajo',
     trabajoEntrada: 'Hago apps para gente que no quiere aprender a usar apps. De ahí salen estas reglas.',
@@ -72,7 +57,6 @@ export const textos = {
       'Antes de los ordenadores, lo mío era el salto con pértiga: competí en pruebas regionales y nacionales.',
     ],
     fotoAlt: 'Retrato de Izan Gual, con gafas y camiseta negra',
-    idiomas: 'Hablo español y valenciano (nativos) e inglés (B2, Cambridge).',
     contactoTitulo: 'Contacto',
     contacto: '¿Te vendría bien una de estas apps, o conoces a alguien a quien sí? ¿Tienes un negocio con algo que todavía va en papel? ¿Buscas a alguien para tu equipo? Escríbeme.',
     porWhatsapp: 'Escribir por WhatsApp',
@@ -105,7 +89,7 @@ export const textos = {
       aviso: 'Soy una IA y puedo equivocarme. Lo que escribas va a un modelo de IA para contestarte; esta web no lo guarda.',
       avisoLocal: 'Lo que escribas ahora no sale de tu dispositivo.',
       verExperiencia: 'Ver toda su experiencia', verEstudios: 'Ver sus estudios', verProyectos: 'Ver los # proyectos',
-      cv: ['CV de Izan', 'PDF de una página'], trabajo: ['Cómo trabaja Izan', 'Qué hace con la IA, y sus reglas'], sobre: ['Sobre Izan', 'De arreglar ordenadores a hacer apps'], con: 'Ver con qué trabaja', contacto: 'Habla con Izan',
+      cv: ['CV de Izan', 'PDF de una página'], cvPronto: ['Su CV llegará pronto', 'Mientras, aquí está su experiencia'], trabajo: ['Cómo trabaja Izan', 'Qué hace con la IA, y sus reglas'], sobre: ['Sobre Izan', 'De arreglar ordenadores a hacer apps'], con: 'Ver con qué trabaja', contacto: 'Habla con Izan',
     },
     estados: { marcha: 'En marcha', pruebas: 'En pruebas', hecho: 'Terminado' },
     noEncontrada: { titulo: 'Aquí no hay ninguna pieza', texto: 'Esta dirección no lleva a ningún sitio. Puede que la página se haya movido.', boton: 'Volver a los proyectos' },
@@ -128,24 +112,10 @@ export const textos = {
     otroIdioma: { corto: 'ES', largo: 'Versión en español', lang: 'es' },
     experienciaTitulo: 'Experience',
     ahora: 'Now',
-    experiencia: [
-      { cuando: 'Since October 2026', sigue: true, puesto: 'Application developer (AI and Big Data)', donde: 'Marina d’Or Construcciones', texto: 'Building applications with artificial intelligence and data.' },
-      { cuando: 'January – October 2026', puesto: 'Software developer', donde: 'NAYAR', texto: 'A platform that analyses phone calls with AI, built with React, Go, PostgreSQL and MongoDB and connected to the CRM and the phone system: from deploying it to the AI that rates every call in real time. Also internal platforms and automations.' },
-      { cuando: 'January 2025 – January 2026', otro: true, puesto: 'Waiter, part-time', donde: 'LLAES Hostelería', texto: 'Customer service, while I was studying and doing my internship.' },
-      { cuando: 'March – June 2025', puesto: 'Full-stack developer, internship', donde: 'IdealTech', texto: 'React and Tailwind from Figma designs, and the server side with PHP, Laravel and MySQL, on a platform for startups and investors and on a property portal.' },
-      { cuando: 'February – September 2023', puesto: 'IT technician', donde: 'MediaMarkt', texto: 'Diagnosing and repairing computers and phones, and customer service.' },
-    ],
     estudiosTitulo: 'Studies',
-    estudios: [
-      ['2025 – 2026', 'Artificial Intelligence and Big Data', 'Specialisation course, IES El Caminàs, Castellón.'],
-      ['2025', 'Digital transformation and AI for business', 'Castellón Chamber of Commerce. Automations with n8n and Make.'],
-      ['2023 – 2025', 'Web Application Development', 'Higher vocational degree, IES Vall d’Alba. Average mark 9.2 out of 10, and a 10 for the final project, ClassBridge.'],
-      ['2021 – 2023', 'Computer Systems and Networks', 'Vocational degree, IES Vall d’Alba. Average mark 8.9 out of 10.'],
-    ],
     cv: {
-      boton: 'Download my CV', fichero: '/cv/izan-gual-cv-en.pdf', titulo: 'CV', puesto: 'Full-stack developer, AI and data', lugar: 'Castellón, Spain',
-      perfil: 'I take a project all the way: the idea, the screens, the server and getting it running. I use artificial intelligence every day, to build faster and inside what I build. What matters to me is that people end up using it.',
-      proyectos: 'My own projects', todos: 'These and the ones still in testing, at izangual.de/en.', con: 'Technologies', tecnologias: 'TypeScript, React, Tailwind CSS, Node.js, Go, Python, PHP and Laravel, PostgreSQL, MySQL, MongoDB, Docker, GitHub Actions, language models, n8n, Make, Power BI and Figma.', idiomas: 'Languages', otros: 'Other', carne: 'Driving licence and own car.', telefono: 'Phone and WhatsApp',
+      boton: 'Download my CV', pronto: 'My CV, coming soon', fichero: '/cv/izan-gual-cv-en.pdf', titulo: 'CV',
+      proyectos: 'My own projects', todos: 'These and the ones still in testing, at izangual.de/en.', con: 'Technologies', idiomas: 'Languages', otros: 'Other',
     },
     trabajoTitulo: 'How I work',
     trabajoEntrada: 'I make apps for people who don’t want to learn how to use apps. These rules come from that.',
@@ -167,7 +137,6 @@ export const textos = {
       'Before computers, my thing was pole vaulting: I competed in regional and national events.',
     ],
     fotoAlt: 'Portrait of Izan Gual, wearing glasses and a black T-shirt',
-    idiomas: 'I speak Spanish and Valencian (native) and English (B2, Cambridge).',
     contactoTitulo: 'Contact',
     contacto: 'Could you use one of these apps, or do you know someone who could? Do you run a business where something still lives on paper? Are you looking for someone for your team? Write to me.',
     porWhatsapp: 'Message on WhatsApp',
@@ -200,7 +169,7 @@ export const textos = {
       aviso: 'I’m an AI and I can be wrong. What you type goes to an AI model so it can answer; this site doesn’t keep it.',
       avisoLocal: 'What you type now never leaves your device.',
       verExperiencia: 'See all his experience', verEstudios: 'See his studies', verProyectos: 'See all # projects',
-      cv: ['Izan’s CV', 'One-page PDF'], trabajo: ['How Izan works', 'What he does with AI, and his rules'], sobre: ['About Izan', 'From fixing computers to making apps'], con: 'See what he works with', contacto: 'Talk to Izan',
+      cv: ['Izan’s CV', 'One-page PDF'], cvPronto: ['His CV is coming soon', 'Meanwhile, here is his experience'], trabajo: ['How Izan works', 'What he does with AI, and his rules'], sobre: ['About Izan', 'From fixing computers to making apps'], con: 'See what he works with', contacto: 'Talk to Izan',
     },
     estados: { marcha: 'Up and running', pruebas: 'In testing', hecho: 'Finished' },
     noEncontrada: { titulo: 'There’s no tile here', texto: 'This address leads nowhere. The page may have moved.', boton: 'Back to the projects' },

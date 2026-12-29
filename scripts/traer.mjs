@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { persona } from '../contenido/sitio.mjs';
+import { curriculo } from '../src/curriculo.mjs';
 import { aSlug, cargar, CONTENIDO, leer } from '../src/fichas.mjs';
 
 const MARCA = 'porfolio';
@@ -95,7 +96,7 @@ await Promise.all(urls.map(async (u) => { const [estado, vivo] = await responde(
 writeFileSync(fichero, `${JSON.stringify(Object.fromEntries(urls.map((u) => [u, ahora[u]])), null, 1)}\n`);
 
 // ---------------------------------------------------------------- What is missing
-const todo = [...porCompletar, ...pendientes];
+const todo = [...porCompletar, ...pendientes, ...(curriculo.avisos.length ? [{ nombre: 'Tu experiencia', de: 'contenido/cv.md', falta: [], avisos: curriculo.avisos }] : [])];
 for (const p of todo) console.log(`${p.falta.length ? 'NOT PUBLISHED' : 'note'} ${p.nombre} (${p.de}): ${[...p.falta.map((f) => `le falta ${f}`), ...p.avisos].join('; ')}`);
 const lista = process.argv.indexOf('--lista');
 if (lista > 0) {
