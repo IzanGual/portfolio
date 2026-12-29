@@ -1,10 +1,18 @@
 # Izan Gual
 
-> Soy Izan Gual, desarrollador full-stack en Castellón. Hago apps para gente que no quiere aprender a usar apps: Unho, Ona, Stock, Eco y más, con su estado real.
+> Soy Izan Gual, desarrollador full-stack en Castellón. Con IA, hacer software ya es fácil; lo difícil es que se use. Mis proyectos, mi experiencia y mi CV.
 
-Soy Izan Gual, desarrollador full-stack en Castellón. Llevo cada proyecto entero: la idea, las pantallas, el servidor y lo que pasa el día que algo falla.
+Soy Izan Gual, desarrollador full-stack en Castellón. Con la IA, y con modelos mejores cada día, crear una app cuesta muy poco. Por eso hay tantas, y por eso yo también hago muchas. Lo que me parece difícil viene después: darlas a conocer y que la gente las use de verdad.
 
-Nombre completo: Izan Gual Martínez. LinkedIn: https://www.linkedin.com/in/izan-gual-martinez. GitHub: https://github.com/IzanGual.
+Nombre completo: Izan Gual Martínez. LinkedIn: https://www.linkedin.com/in/izan-gual-martinez. GitHub: https://github.com/IzanGual. CV: https://izangual.de/cv/izan-gual-cv.pdf
+
+## Experiencia
+
+- Desde octubre de 2026: Desarrollador de aplicaciones (IA y Big Data), Marina d’Or Construcciones.
+- Enero – octubre de 2026: Desarrollador de software, NAYAR.
+- Enero de 2025 – enero de 2026: Camarero, a tiempo parcial, LLAES Hostelería.
+- Marzo – junio de 2025: Desarrollador full-stack, en prácticas, IdealTech.
+- Febrero – septiembre de 2023: Técnico informático, MediaMarkt.
 
 ## Proyectos
 
@@ -21,4 +29,4 @@ Nombre completo: Izan Gual Martínez. LinkedIn: https://www.linkedin.com/in/izan
 ## Más
 
 - [Todo el contenido en un solo texto](https://izangual.de/llms-full.txt)
-- [English version](https://izangual.de/en/): I’m Izan Gual, a full-stack developer in Castellón, Spain. I make apps for people who don’t want to learn how to use apps: Unho, Ona, Stock, Eco and more.
+- [English version](https://izangual.de/en/): I’m Izan Gual, a full-stack developer in Castellón, Spain. With AI, making software is easy now; the hard part is getting it used. My projects, experience and CV.

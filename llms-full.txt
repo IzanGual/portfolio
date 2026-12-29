@@ -1,34 +1,49 @@
 # Izan Gual
 
-> Soy Izan Gual, desarrollador full-stack en Castellón. Hago apps para gente que no quiere aprender a usar apps: Unho, Ona, Stock, Eco y más, con su estado real.
+> Soy Izan Gual, desarrollador full-stack en Castellón. Con IA, hacer software ya es fácil; lo difícil es que se use. Mis proyectos, mi experiencia y mi CV.
 
-Soy Izan Gual, desarrollador full-stack en Castellón. Llevo cada proyecto entero: la idea, las pantallas, el servidor y lo que pasa el día que algo falla.
+Soy Izan Gual, desarrollador full-stack en Castellón. Con la IA, y con modelos mejores cada día, crear una app cuesta muy poco. Por eso hay tantas, y por eso yo también hago muchas. Lo que me parece difícil viene después: darlas a conocer y que la gente las use de verdad.
 
-Nombre completo: Izan Gual Martínez. LinkedIn: https://www.linkedin.com/in/izan-gual-martinez. GitHub: https://github.com/IzanGual.
+Nombre completo: Izan Gual Martínez. LinkedIn: https://www.linkedin.com/in/izan-gual-martinez. GitHub: https://github.com/IzanGual. CV: https://izangual.de/cv/izan-gual-cv.pdf
+
+## Experiencia
+
+- Desde octubre de 2026: Desarrollador de aplicaciones (IA y Big Data), Marina d’Or Construcciones. Desarrollo de aplicaciones con inteligencia artificial y datos.
+- Enero – octubre de 2026: Desarrollador de software, NAYAR. Una plataforma que analiza llamadas con IA, hecha con React, Go, PostgreSQL y MongoDB, y conectada al CRM y a la centralita: desde ponerla en marcha hasta la IA que valora cada llamada en tiempo real. También plataformas y automatizaciones internas.
+- Enero de 2025 – enero de 2026: Camarero, a tiempo parcial, LLAES Hostelería. Atención al cliente, a la vez que estudiaba y hacía las prácticas.
+- Marzo – junio de 2025: Desarrollador full-stack, en prácticas, IdealTech. React y Tailwind a partir de diseños de Figma, y la parte del servidor con PHP, Laravel y MySQL, en una plataforma para startups e inversores y en un portal inmobiliario.
+- Febrero – septiembre de 2023: Técnico informático, MediaMarkt. Diagnóstico y reparación de ordenadores y móviles, y atención al cliente.
+
+## Estudios
+
+- 2025 – 2026: Inteligencia Artificial y Big Data. Curso de especialización, IES El Caminàs, Castellón.
+- 2025: Transformación digital e IA para la empresa. Cámara de Comercio de Castellón. Automatizaciones con n8n y Make.
+- 2023 – 2025: Desarrollo de Aplicaciones Web. Grado superior, IES Vall d’Alba. Nota media de 9,2 y un 10 en el proyecto final, ClassBridge.
+- 2021 – 2023: Sistemas Microinformáticos y Redes. Grado medio, IES Vall d’Alba. Nota media de 8,9.
 
 ## Cómo trabajo
 
+Hago apps para gente que no quiere aprender a usar apps. De ahí salen estas reglas.
+
+- Uso IA, y lo digo. Con ella construyo mucho más y más rápido. Yo decido qué se hace, cómo se ve y cuándo está bien.
 - Una cosa principal por pantalla. Palabras llanas y un botón claro. Si hace falta un manual, lo que está mal es la pantalla.
 - Primero el móvil. Con una mano y el pulgar, también en un teléfono pequeño. Después viene el ordenador.
 - Nada está hecho sin probarlo entero. De la primera pantalla a la última, como lo haría quien lo va a usar. Lo que no está probado, lo digo.
-- Lo que tarda, se ve. Si algo va para largo, la app dice por dónde va, cuándo acaba y qué hacer si falla. Nunca una rueda muda.
 
 ## Sobre mí
 
 Empecé arreglando ordenadores y acabé haciendo lo que corre dentro. Estudié sistemas y redes, después desarrollo web, y luego me metí en la inteligencia artificial y los datos.
 
-Ahora mi proyecto principal es Unho: un sitio con una sola entrada para todas las apps de un negocio y las de casa, y una asistente que ayuda en todas.
+Hoy hago aplicaciones con IA y datos en Marina d’Or Construcciones. Por mi cuenta construyo Unho: un sitio con una sola entrada para todas las apps de un negocio y las de casa, con una asistente, Ona, que ayuda en todas.
+
+Antes de los ordenadores, lo mío era el salto con pértiga: competí en pruebas regionales y nacionales.
 
 Hablo español y valenciano (nativos) e inglés (B2, Cambridge).
 
-## De dónde vengo
+## Con qué
 
-- 2026: Unho. Proyecto propio: la plataforma, sus apps y la asistente.
-- Inteligencia Artificial y Big Data. Curso de especialización.
-- 2025: IdealTech, Castellón. Desarrollador full-stack, de marzo a junio. React, Tailwind, Laravel y MySQL en una plataforma para startups e inversores y en un portal inmobiliario.
-- 2023 – 2025: Desarrollo de Aplicaciones Web. Grado superior, IES Vall d’Alba. Nota media de 9,2 y un 10 en el proyecto final, ClassBridge.
-- 2023: MediaMarkt, Castellón. Técnico informático, de febrero a septiembre. Diagnóstico y reparación de ordenadores y móviles.
-- 2021 – 2023: Sistemas Microinformáticos y Redes. Grado medio, IES Vall d’Alba. Nota media de 8,9.
+- En estos proyectos: TypeScript, React, Vite, Node.js, Hono, PostgreSQL, Docker, GitHub Actions, PWA, Tailwind CSS, Firebase, PHP, MySQL, Android (Java), Modelos de lenguaje, Whisper.
+- En trabajos y estudios: Go, MongoDB, Laravel, Python, Power BI, WordPress, WooCommerce, Bootstrap, jQuery, AWS, Figma, n8n, Make.
 
 # Proyectos
 
