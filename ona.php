@@ -8,6 +8,8 @@
 //
 // It is an open door that spends money, so every doubt closes it: a count that cannot be read or kept means
 // no AI, and whatever was sent to the model counts as spent. The page then goes on searching, for free.
+//
+// The hosting runs PHP 7.4: nothing newer here. The CI tests it with that version.
 declare(strict_types=1);
 ini_set('display_errors', '0');
 date_default_timezone_set('Europe/Madrid');
@@ -59,7 +61,8 @@ const PIEZAS = 'proyectos,experiencia,estudios,cv,contacto,trabajo,con,sobre,unh
 const LARGO = 300;
 const MUCHO = 6000;
 
-function responder(array $datos, int $codigo = 200): never
+/** Answers and stops there. */
+function responder(array $datos, int $codigo = 200): void
 {
     http_response_code($codigo);
     header('Content-Type: application/json; charset=utf-8');
@@ -112,7 +115,7 @@ function contar(array $c, int $suma): array
     flock($f, LOCK_UN);
     fclose($f);
     $suyo = $suyas >= $c['por_visita'] || $intentos >= 2 * $c['por_visita'];
-    return ['quedan' => $quedan(), 'tope' => $c['por_visita'], 'dentro' => $dentro, ...($quedan() ? [] : ['motivo' => $suyo ? 'agotado' : 'sin-ia'])];
+    return ['quedan' => $quedan(), 'tope' => $c['por_visita'], 'dentro' => $dentro] + ($quedan() ? [] : ['motivo' => $suyo ? 'agotado' : 'sin-ia']);
 }
 
 /** Sends the conversation to the model (many servers stop a page after 30 seconds, hence the extra time). Returns its text, or null when there is no usable answer. */
@@ -171,7 +174,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') { $n = contar($c, 0); unset($n
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') responder(['error' => 'method'], 405);
 // Only this site's own page: a browser always says where a question comes from. A program can lie about it, and then the counts stop it.
 $desde = preg_replace('#^https?://#', '', $_SERVER['HTTP_ORIGIN'] ?? '');
-if ($desde === '' || $desde !== ($_SERVER['HTTP_HOST'] ?? '') || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin' || !str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) responder(['error' => 'origin'], 403);
+if ($desde === '' || $desde !== ($_SERVER['HTTP_HOST'] ?? '') || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin' || strpos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== 0) responder(['error' => 'origin'], 403);
 
 // What is read is also what is paid for: no more than a question and the two before it take.
 $pide = json_decode((string) file_get_contents('php://input', false, null, 0, MUCHO), true);
