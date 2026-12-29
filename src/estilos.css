@@ -225,7 +225,7 @@ main:focus { outline: none; }
 /* Ona's window: a sheet on phones, a panel on the side from there up */
 .ona {
   position: fixed; inset: auto 0 var(--bajo, 0px); width: 100%; max-width: none; height: calc(var(--alto, 100dvh) - 2rem); max-height: none;
-  margin: 0; padding: 0; border: 0; border-top: var(--hueco) solid var(--junta); background: var(--fondo); color: inherit; overflow: hidden;
+  margin: 0; padding: 0; border: 0; border-top: var(--hueco) solid var(--junta); background: var(--fondo); color: inherit; overflow: hidden; container: ona / size;
   &[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
   &:modal { overscroll-behavior: contain; }
   &::backdrop { background: rgb(21 17 28 / 0.55); overflow: hidden; overscroll-behavior: contain; }
@@ -236,6 +236,11 @@ main:focus { outline: none; }
     & p { color: var(--suave); font-size: 0.9rem; line-height: 1.3; }
     & form { margin-left: auto; }
   }
+}
+/* With the keyboard up on a small phone, what matters is the conversation. */
+@container ona (height < 25rem) {
+  .ona > header { padding-block: 0; & .dibujo { width: 1.8rem; } & p { display: none; } }
+  .escribir .aviso { display: none; }
 }
 .charla { overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1rem; }
 .charla:focus { outline: none; }

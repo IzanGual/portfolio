@@ -107,6 +107,11 @@ async function mirarOna() {
     await preguntarle(p, l === 'es' ? 'receta de paella' : 'paella recipe');
     if (!(await ultimo(p)).startsWith(textos[l].ona.nada.slice(0, 20))) falla(donde, 'does not say when she finds nothing');
     for (const m of await p.valor(`(${examen})()`)) falla(donde, m);
+    // The phone's keyboard takes half the screen, and the conversation still has to be seen.
+    if (ancho < 768) {
+      const queda = await p.valor(`(() => { const v = document.querySelector('.ona'); v.style.setProperty('--alto', '${Math.round(alto * 0.55)}px'); const h = document.querySelector('.charla').clientHeight; v.style.removeProperty('--alto'); return h; })()`);
+      if (queda < 110) falla(donde, `the keyboard leaves ${queda} px to read`);
+    }
     await p.tecla('Escape', 27);
     if (await p.valor('document.querySelector(".ona").open')) falla(donde, 'Escape does not close her');
     if (!(await p.valor('document.activeElement.matches(".mando--ona")'))) falla(donde, 'the focus does not go back to the button');
