@@ -13,4 +13,5 @@ Castellón vive de la cerámica. De ahí sale todo lo demás, y por eso esta web
 5. **Primero el teléfono.** Dos columnas y el menú abajo, al alcance del pulgar. Todo se lee y se toca bien a 320 píxeles.
 6. **Una sola letra,** Atkinson Hyperlegible Next, hecha para que cada carácter se distinga.
 7. **Palabras llanas y verdad.** Cada proyecto dice si está en marcha, en pruebas o terminado. Sin cifras ni opiniones inventadas.
-8. **Movimiento con motivo.** Las piezas se colocan al entrar y crecen al abrirse. Quien pide menos movimiento, no lo ve.
+8. **Ona enseña, no solo habla.** Debajo de lo que dice sale la pieza de la que habla, con el mismo azulejo y un botón. Su límite se ve siempre: cinco azulejos pequeños que se van gastando. Cuando no puede hablar, sigue llevando a la gente a su sitio.
+9. **Movimiento con motivo.** Las piezas se colocan al entrar y crecen al abrirse. Quien pide menos movimiento, no lo ve.

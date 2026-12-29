@@ -6,8 +6,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOMINIO, ACTUALIZADO, persona, textos } from '../contenido/sitio.mjs';
 import { pendientes, proyectos } from '../src/fichas.mjs';
-import { fondo, marca } from '../src/motivos.mjs';
-import { casa, guionCabeza, llms, proyecto, suelta, urlProyecto } from '../src/plantilla.mjs';
+import { fondo, marca, pieza } from '../src/motivos.mjs';
+import { casa, guionCabeza, llms, paraOna, proyecto, suelta, urlProyecto } from '../src/plantilla.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(RAIZ, 'dist');
@@ -27,7 +27,7 @@ const conHuella = (carpeta, nombre, contenido) => {
 
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST);
-for (const c of ['og', 'iconos']) if (existsSync(de('publico', c))) cpSync(de('publico', c), join(DIST, c), { recursive: true });
+for (const c of ['og', 'iconos', 'cv']) if (existsSync(de('publico', c))) cpSync(de('publico', c), join(DIST, c), { recursive: true });
 if (existsSync(de('publico/favicon.ico'))) cpSync(de('publico/favicon.ico'), join(DIST, 'favicon.ico'));
 poner('iconos/marca.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${marca}</svg>`);
 
@@ -46,13 +46,20 @@ const porPieza = proyectos.map(({ slug }) => `[data-pieza="${slug}"]{--pieza:${f
 const css = readFileSync(de('src/estilos.css'), 'utf8').replace('__FUENTE__', fuente).replace('/* __PIEZAS__ */', porPieza)
   .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '\n').replace(/\n+/g, '\n').trim();
 const estilos = conHuella('a', 'estilos.css', css);
-const guion = conHuella('a', 'app.js', readFileSync(de('src/app.js')));
+
+// Ona: the chat, the search it falls back on, and what it can show in each language. Loaded the first time it is opened.
+const foto = imagenes['izan.webp'];
+const partes = Object.fromEntries(['es', 'en'].map((l) => [l, paraOna(l, { foto })]));
+const deOna = Object.fromEntries(['es', 'en'].map((l) => [l, conHuella('a', `ona-${l}.json`, JSON.stringify({ t: textos[l].ona, dibujo: pieza('ona'), partes: partes[l] }))]));
+const buscar = conHuella('a', 'buscar.js', readFileSync(de('src/buscar.js')));
+const ona = conHuella('a', 'ona.js', readFileSync(de('src/ona.js'), 'utf8').replace('__BUSCAR__', buscar).replace("'__DATOS__'", JSON.stringify(deOna)));
+const guion = conHuella('a', 'app.js', readFileSync(de('src/app.js'), 'utf8').replace('__ONA__', ona));
 
 const permiso = (guion) => `'sha256-${createHash('sha256').update(guion).digest('base64')}'`;
 const adelantar = JSON.stringify({ prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] });
 const activo = {
   estilos, guion, fuente,
-  foto: imagenes['izan.webp'],
+  foto,
   captura: (n, tamano) => imagenes[`${n}-${tamano}.webp`],
   medida: (n) => medidas[n],
   tarjeta: (n, lang) => (existsSync(de(`publico/og/${n}.png`)) ? n : `${lang}-inicio-web`),
@@ -115,8 +122,13 @@ poner('llms.txt', llms(false));
 poner('llms-full.txt', llms(true));
 poner('.htaccess', readFileSync(de('src/htaccess'), 'utf8'));
 
+// ---------------------------------------------------------------- Ona's answers: the one thing that runs on the server
+const enPhp = (s) => `'${s.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
+const encargo = readFileSync(de('contenido/ona.md'), 'utf8').replace('{{piezas}}', partes.es.map((p) => `- ${p.id}: ${p.nombre || p.claves.split(' ').slice(0, 4).join(', ')}`).join('\n'));
+poner('ona.php', readFileSync(de('src/ona.php'), 'utf8').replace("'__ENCARGO__'", () => enPhp(encargo.trim())).replace("'__PIEZAS__'", () => enPhp(partes.es.map((p) => p.id).join(','))));
+
 // ---------------------------------------------------------------- Service worker: its version is the site's
-const primero = ['/', '/en/', '/sin-conexion.html', '/en/offline.html', estilos, guion, fuente, imagenes['izan.webp'], '/iconos/marca.svg'];
+const primero = ['/', '/en/', '/sin-conexion.html', '/en/offline.html', estilos, guion, fuente, foto, ona, buscar, ...Object.values(deOna), '/iconos/marca.svg'];
 const todo = readdirSync(DIST, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort();
 const version = huella(todo.map((f) => huella(readFileSync(f))).join());
 poner('sw.js', readFileSync(de('src/sw.js'), 'utf8').replace('__VERSION__', version).replace('__PRIMERO__', JSON.stringify(primero)));

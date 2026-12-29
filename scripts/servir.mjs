@@ -8,12 +8,18 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
-  '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8',
+  '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json', '.pdf': 'application/pdf',
 };
 
-export function servir({ puerto = 0, carpeta = join(RAIZ, 'dist'), propio } = {}) {
-  const servidor = createServer((req, res) => {
+// `ona` stands in for `ona.php`, which needs PHP: it gets the question (nothing when only counting) and returns the answer.
+export function servir({ puerto = 0, carpeta = join(RAIZ, 'dist'), propio, ona } = {}) {
+  const servidor = createServer(async (req, res) => {
     const ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (ona && ruta === '/ona.php') {
+      let s = '';
+      for await (const d of req) s += d;
+      return res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }).end(JSON.stringify(ona(s ? JSON.parse(s) : undefined)));
+    }
     const extra = propio?.(ruta);
     if (extra) return res.writeHead(200, { 'content-type': TIPOS['.html'] }).end(extra);
     let f = join(carpeta, ruta);
