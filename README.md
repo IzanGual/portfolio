@@ -99,7 +99,7 @@ Si la cuenta no se puede leer o guardar, no se llama a la IA. `npm run comprobar
 
 ## Cómo se actualiza
 
-Con cada cambio en `main`, y cada noche, GitHub lee los repositorios marcados, mira qué enlaces responden, monta la web, abre todas las páginas para comprobarlas y deja el resultado en la rama [`web`](https://github.com/IzanGual/portfolio/tree/web). El alojamiento solo tiene que servir esa rama. Si algo falla, se queda publicada la versión anterior. Para esto no hay contraseñas ni llaves.
+Con cada cambio en `main`, y cada noche, GitHub lee los repositorios marcados, mira qué enlaces responden, monta la web, abre todas las páginas para comprobarlas y deja el resultado en la rama [`web`](https://github.com/IzanGual/portfolio/tree/web). GitHub avisa entonces al alojamiento, que trae esa rama y la publica: no hay que entrar en ningún panel. Si algo falla, se queda publicada la versión anterior. Para esto no hay contraseñas ni llaves.
 
 Si en 60 días no se cambia nada, GitHub apaga la actualización de cada noche y avisa por correo; se vuelve a encender con un botón en [Web](https://github.com/IzanGual/portfolio/actions/workflows/web.yml).
 
