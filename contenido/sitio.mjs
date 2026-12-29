@@ -14,14 +14,17 @@ export const persona = {
   telefono: '+34 622 766 237',
 };
 
+// Files that prove to search engines that the site is his. They are public, and Google checks its own again now and then: keep it.
+export const buscadores = { google: 'google605ce6b9f66d3b65', indexnow: 'bddaf23eae868ea4a1ac45d6998144a2' };
+
 export const textos = {
   es: {
     lang: 'es', locale: 'es_ES', inicio: '/', base: '/proyectos/',
-    titulo: 'Izan Gual · Desarrollador full-stack en Castellón',
-    descripcion: 'Soy Izan Gual, desarrollador full-stack en Castellón. Con IA, hacer software ya es fácil; lo difícil es que se use. Mis proyectos, mi experiencia y mi CV.',
+    titulo: 'Izan Gual Martínez · Desarrollador full-stack en Castellón',
+    descripcion: 'La web de Izan Gual Martínez, desarrollador full-stack en Castellón: sus proyectos con IA, su experiencia y cómo hablar con él.',
     saltar: 'Saltar al contenido',
     h1: 'Hacer software ya es fácil. Lo difícil es que alguien lo use.',
-    entrada: 'Soy Izan Gual, desarrollador full-stack en Castellón. Con la IA, y con modelos mejores cada día, crear una app cuesta muy poco. Por eso hay tantas, y por eso yo también hago muchas. Lo que me parece difícil viene después: darlas a conocer y que la gente las use de verdad.',
+    entrada: 'Soy Izan Gual Martínez, desarrollador full-stack en Castellón. Con la IA, y con modelos mejores cada día, crear una app cuesta muy poco. Por eso hay tantas, y por eso yo también hago muchas. Lo que me parece difícil viene después: darlas a conocer y que la gente las use de verdad.',
     nav: { proyectos: 'Proyectos', experiencia: 'Experiencia', trabajo: 'Cómo trabajo', sobre: 'Sobre mí', contacto: 'Contacto' },
     navCorta: { proyectos: 'Proyectos', experiencia: 'Experiencia', sobre: 'Sobre mí', contacto: 'Contacto' },
     navNombre: 'Principal',
@@ -97,11 +100,11 @@ export const textos = {
   },
   en: {
     lang: 'en', locale: 'en_GB', inicio: '/en/', base: '/en/projects/',
-    titulo: 'Izan Gual · Full-stack developer in Castellón, Spain',
-    descripcion: 'I’m Izan Gual, a full-stack developer in Castellón, Spain. With AI, making software is easy now; the hard part is getting it used. My projects, experience and CV.',
+    titulo: 'Izan Gual Martínez · Full-stack developer in Castellón, Spain',
+    descripcion: 'The website of Izan Gual Martínez, a full-stack developer in Castellón, Spain: his projects with AI, his experience and how to reach him.',
     saltar: 'Skip to content',
     h1: 'Making software is easy now. The hard part is getting someone to use it.',
-    entrada: 'I’m Izan Gual, a full-stack developer in Castellón, Spain. With AI, and with better models every day, building an app takes very little. That’s why there are so many, and why I make a lot of them too. What I find hard comes next: getting them known, and getting people to really use them.',
+    entrada: 'I’m Izan Gual Martínez, a full-stack developer in Castellón, Spain. With AI, and with better models every day, building an app takes very little. That’s why there are so many, and why I make a lot of them too. What I find hard comes next: getting them known, and getting people to really use them.',
     nav: { proyectos: 'Projects', experiencia: 'Experience', trabajo: 'How I work', sobre: 'About me', contacto: 'Contact' },
     navCorta: { proyectos: 'Projects', experiencia: 'Experience', sobre: 'About', contacto: 'Contact' },
     navNombre: 'Main',

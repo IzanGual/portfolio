@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DOMINIO, ACTUALIZADO, persona, textos } from '../contenido/sitio.mjs';
+import { buscadores, DOMINIO, ACTUALIZADO, persona, textos } from '../contenido/sitio.mjs';
 import { curriculo } from '../src/curriculo.mjs';
 import { pendientes, proyectos } from '../src/fichas.mjs';
 import { fondo, marca, pieza } from '../src/motivos.mjs';
@@ -119,6 +119,8 @@ ${paginas.map((p) => `<url><loc>${DOMINIO}${p.ruta}</loc><lastmod>${p.dia}</last
 </urlset>
 `);
 poner('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${DOMINIO}/sitemap.xml\n`);
+poner(`${buscadores.google}.html`, `google-site-verification: ${buscadores.google}.html`);
+poner(`${buscadores.indexnow}.txt`, buscadores.indexnow);
 poner('llms.txt', llms(false));
 poner('llms-full.txt', llms(true));
 poner('.htaccess', readFileSync(de('src/htaccess'), 'utf8'));
